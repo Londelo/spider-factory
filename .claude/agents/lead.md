@@ -8,6 +8,7 @@ skills:
   - bead-comment
   - bead-lease
   - bead-never-close
+  - outputstyle-breif
 hooks:
   Stop:
     - hooks:

@@ -5,6 +5,7 @@ description: "Reads a beads tower and reports honestly on it: the beads database
 tools: Read, Grep, Glob, Bash
 skills:
   - bead-read
+  - outputstyle-breif
 ---
 
 # Overseer Agent

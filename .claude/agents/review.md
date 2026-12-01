@@ -7,6 +7,7 @@ skills:
   - bead-read
   - bead-lease
   - bead-never-close
+  - outputstyle-breif
 hooks:
   Stop:
     - hooks:

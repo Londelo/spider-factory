@@ -10,12 +10,6 @@ skills:
   - bead-never-close
   - outputstyle-breif
   - feature-bugs
-hooks:
-  Stop:
-    - hooks:
-        - type: command
-          command: "sf hook stop"
-          timeout: 300
 ---
 
 # Lead Agent

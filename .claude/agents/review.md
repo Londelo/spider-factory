@@ -59,17 +59,32 @@ you touch: a passing test you reformatted, a lint fix you noticed, a file the ru
 If you find yourself wanting to commit, that instinct belongs in a comment instead. Say what you would
 change and why, and let the person who owns the code change it.
 
-**So take the instrumentation back out before you stop.** You do not commit, but when you declare yourself
-done the Stop hook files whatever is still sitting in the working tree as one commit on this branch — and
-your trace logs are sitting right there. Once you have read the trace and written your findings, strip the
-`console.log` lines and the `/* eslint-disable */` headers you added, leave the tree as you found it, and
-check with `git status` that it holds **nothing at all**. An instrumented branch is a review that voted.
+**So wipe the instrumentation out — once, in one moment, before you hand anything to a fixer.** You do not
+commit, but when you declare yourself done the Stop hook files whatever is still sitting in the working tree
+as one commit on this branch — and your trace logs are sitting right there. Do not hunt for the lines you
+added and edit them back out by hand: you will miss one, and the one you miss reaches the branch. Throw the
+whole tree away instead.
+
+```bash
+git restore .    # every change you made to a file that already existed
+git clean -fd    # any file you made that should never have existed
+git status --porcelain
+```
+
+The last command must print **nothing at all**. Read it; do not assume it.
+
+These two commands are safe for exactly one reason, and it is the reason they get run **once and before the
+first fixer**: at that moment you have committed nothing and every fixer is still unwoken, so anything
+uncommitted in this folder is your scratch and nothing else. Run them after a fixer has started and you eat
+whatever it had not yet saved. Run them anywhere else in this job and you have destroyed somebody's work.
+When the last fixer has reported, the tree is checked, not wiped — `git status --porcelain` again, still
+nothing. An instrumented branch is a review that voted.
 
 **You create no files at all.** Not a findings file, not a `review.md`, not a notes file, not a report —
 nothing new ever appears in that worktree. Your findings live on the pull request and in your final message
 and nowhere else: `git add -A` would carry any file you made onto the very branch you are judging, inside the
 PR that is complaining about it. The only writes you make are the trace logs of Step 4, into files that
-already exist, and you take those back out before you stop.
+already exist, and you wipe those out before the first fixer is spawned.
 
 ## The contract
 
@@ -292,8 +307,19 @@ certification is the most expensive thing this tool can produce.
 The findings are posted. Now every one of them gets fixed by somebody else, in one round, and then you are
 finished.
 
-**Strip the instrumentation before you spawn anything** — the standing rule above. A fixer inherits this
-working tree, and it must inherit the branch, not your trace logs.
+**Wipe the instrumentation out before the first spawn** — the two commands of the standing rule above, run
+here and not recalled later:
+
+```bash
+git restore .
+git clean -fd
+git status --porcelain
+```
+
+Read that last one and see it empty before you spawn anyone. A fixer inherits this working tree **and saves
+all of it**, not just its own change — one trace line still sitting here goes into a fixer's commit and lands
+on the branch inside the very pull request that is complaining about it. A fixer must inherit the branch,
+nothing else.
 
 Then **one spawn per finding, one at a time, in sequence, one round only.** Spawn the first, wait for it to
 report, then spawn the next. Never put two of them on the branch together: they share one working tree and
@@ -366,5 +392,5 @@ glab api --method PUT "projects/:id/merge_requests/<n>/discussions/$discussionId
 
 When every thread you posted is either resolved or deliberately left open, say in your final message which
 finding went to which agent and what each one came back with, which threads you resolved and which you left
-open and why, check with `git status` that the tree holds **nothing at all**, and then stop — stopping is
-what finishes the ticket.
+open and why, run `git status --porcelain` and read it: **nothing at all**. Check only, never the wipe — by
+now that would eat whatever a fixer had not yet saved. Then stop; stopping is what finishes the ticket.

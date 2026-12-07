@@ -159,8 +159,8 @@ One line each. These are memories, so the next agent does not rediscover them.
   soften that into a warning.
 - There is **no `StopFailure` hook event** — the harness refuses the key outright — and nothing else detects a
   dead worker: it leaves its ticket `in_progress`, invisible to `bd ready`, with no log line anywhere.
-- The overseer is the only thing that finds a dead worker, and all it does is name the ticket and hand a
-  person `bd update <ticket> --status failed-agent`.
+- The overseer is the only thing that finds a dead worker; it names the ticket and, on the human's yes, runs
+  `bd update <ticket> --status failed-agent` itself.
 - The event that fires is `Stop`, never `SubagentStop`: `--bg --agent X` is a top-level session with an agent
   attached.
 - Each worker agent's own `hooks:` frontmatter is the **only** hook registration; there is no
@@ -195,8 +195,9 @@ One line each. These are memories, so the next agent does not rediscover them.
   the factory is not a state the system supports (and why such a worker leaves no log line at all).
 - `SF_POLL_S` must divide 60, or the loop refuses to start; the waiting-line cadence is `60 / SF_POLL_S`.
 - `SF_MAX_TICKETS` counts tickets the Stop hook **closed** this run (the `closes` file), not ticks.
-- The overseer has no Write, Edit or Agent tools and never claims, closes, commits or pushes — but `sf` is no
-  longer denied to it; the `--disallowedTools` flag was dropped.
+- The overseer is **blocked from nothing and gated on permission**: full tools, `sf` allowed, no
+  `--disallowedTools` flag — what stops it is the ask-first rule in its own agent file, never a tool list. The
+  harness permission prompt is the backstop under that rule.
 
 ### Rules that break the system when broken
 

@@ -84,7 +84,7 @@ def numberWithin:
     | ($done + $next) as $ord
     | $rows | map(. + { ord: ($ord[.id] // null) });
 
-def shapeOf:
+def shapeOf($edges):
     . as $tower
     | ($tower | map(select(.kind == "epic")) | .[0]
        // { id: "(no epic gate)", status: "missing", kind: "epic", labels: [], closed_at: null,
@@ -101,7 +101,7 @@ def shapeOf:
         + [ $orphans[]  | { row: ., tasks: [], parent: null } ]
       ) as $nodes
     | ($nodes | map(.row.id)) as $nodeIds
-    | ($tower | map(.id) | unique | transitiveBlockers($deps)) as $reach
+    | ($tower | map(.id) | unique | transitiveBlockers($edges)) as $reach
     | (reduce $nodes[] as $n ({}; .[$n.row.id] = 1)) as $one
     | reduce range(0; ($nodes | length)) as $_ ($one;
         . as $depth
@@ -143,17 +143,27 @@ def linesOf($shape):
     labels: (.labels // []),
     closed_at,
     created_at,
+    depends_on: [ (.dependencies // [])[] | select(.type == "blocks") | .depends_on_id ],
     ready: ((.id as $i | $ready | index($i)) != null) }
 | parseId
 | . + { line: "" }
 ] as $rawRows
-| ($rawRows | map(.id) | unique) as $allIds
+| ($rawRows | map(select(.filed)) | group_by(.uuid)) as $allTowers
+| ($allTowers | map(select($showDone or any(.[]; .status != "closed")))) as $keptTowers
+| ($allTowers | length) as $towerCount
+| ($towerCount - ($keptTowers | length)) as $hidden
+| ($rawRows | map(select(.filed | not))) as $rawUnfiled
+| (($keptTowers | flatten) + $rawUnfiled) as $shown
+| (reduce $shown[] as $r ({}; .[$r.id] = true)) as $live
+| ($shown | map(.id) | unique) as $allIds
+| ($rawRows | map(. as $r | select($live[$r.id]) | .depends_on[] | select($live[.]) | { issue_id: $r.id, depends_on_id: . })) as $deps
 | ($allIds | topoRank($deps)) as $rank
-| ($rawRows | map(. as $r | $r + { rank: ($rank[$r.id] // 0), expected: [($r | headRank), ($rank[$r.id] // 0)] })) as $rows
-| ($rows | map(.id | length) | max // 0) as $idw
+| ($shown | map(. + { rank: ($rank[.id] // 0), expected: [(. | headRank), ($rank[.id] // 0)] })) as $rows
 | ($rows | map(select(.filed)) | group_by(.uuid)) as $towers
 | ($rows | map(select(.filed | not))) as $unfiled
+| ($rows | map(.id | length) | max // 0) as $idw
 | [ "\($towers | length) towers  \($rows | length) tickets"
+     + (if $hidden > 0 then "  \($hidden) complete hidden (--all)" else "" end)
      + (if ($unfiled | length) > 0 then "  \($unfiled | length) unfiled" else "" end) ]
   + (
       $towers
@@ -161,7 +171,7 @@ def linesOf($shape):
           numberWithin
           | . as $numbered
           | ( [ "── \($numbered[0].uuid)  \($numbered | tally)" ]
-              + (linesOf ($numbered | shapeOf) | map(columns($idw)))
+              + (linesOf ($numbered | shapeOf($deps)) | map(columns($idw)))
               + [ "" ]
             )
         )

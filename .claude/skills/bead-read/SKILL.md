@@ -9,8 +9,7 @@ description: >
 
 # Reading a bead
 
-`bd` reads one local database per repository. **This skill is the read commands.** What an id means, what a
-tier is and how the edges are supposed to run all live in `bead-tower`.
+`bd` reads one local database per repository. **This skill is the read commands.**
 
 ## Ground yourself first
 

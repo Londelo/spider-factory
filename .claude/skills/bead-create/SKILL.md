@@ -13,8 +13,6 @@ description, acceptance criteria, a priority, a type, labels, a status and an ow
 plan — nothing reads a document or a chat summary, so whatever you knew and did not write into the row is
 gone.
 
-**This skill is the create command.** Dependencies are `bead-tower`'s, reads are `bead-read`'s.
-
 ## The command
 
 ```bash

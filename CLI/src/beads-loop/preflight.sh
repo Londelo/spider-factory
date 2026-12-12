@@ -44,7 +44,7 @@ requireUsablePollInterval() {
     }
 }
 
-gateTierIsSwitchedOn() {
+gateKindIsSwitchedOn() {
     case "$1" in
         feature) [[ "$agentHandlesFeatureGates" == "1" ]] ;;
         epic)    [[ "$agentHandlesEpicGates" == "1" ]] ;;

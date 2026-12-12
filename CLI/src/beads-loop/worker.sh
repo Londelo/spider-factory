@@ -10,8 +10,8 @@ buildWorkerPrompt() {
     local ticketId="$1" branch="$2" agentName="$3" prTarget="$4"
     local stayOnBranchRule
     if [[ "$agentName" == "$leadAgentName" ]]; then
-        stayOnBranchRule="3. Stay on \`${branch}\`, in this folder. This ticket is a GATE: you verify the tier it
-   stands for, and when it is proved you merge this branch's own pull request into \`${prTarget}\`.
+        stayOnBranchRule="3. Stay on \`${branch}\`, in this folder. This ticket is a GATE: you verify the gate
+   it stands for, and when it is proved you merge this branch's own pull request into \`${prTarget}\`.
    Never create a branch, never check one out, never rebase, and never a bare \`git commit\` or
    \`git push\` — commit with \`sf commit\` as your agent file tells you, as you go. The merge is the
    forge's own command on the pull request (\`gh pr merge\`, or \`glab mr merge\`), never a local

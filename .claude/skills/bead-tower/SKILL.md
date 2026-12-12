@@ -43,8 +43,8 @@ Three things the id resolves. The loop reads all three and none of them is store
 
 - **Your feature gate** — swap the kind word to `feature`, cut the hierarchy at the last dot.
 - **Your epic gate** — swap the kind word to `epic`, set the hierarchy to `0`.
-- **Your tier** — every ticket whose id names your gate. The prefix, never the graph: a ticket the planner
-  forgot to wire still belongs to its gate's tier and still gets counted by the lead.
+- **Everything under your gate** — every ticket whose id names it. The prefix, never the graph: a ticket the
+  planner forgot to wire still belongs to its gate and still gets counted by the lead.
 
 An id that reaches no gate is refused, logged `reason=no-epic-gate`, and left claimed on purpose — the lease
 parks it off the frontier instead of the loop spinning on it.
@@ -55,7 +55,7 @@ parks it off the frontier instead of the loop spinning on it.
 
 A **gate** is a checkpoint, not work. It carries no label, holds one metadata key, and never appears in
 `bd ready` — the loop claims one by status, guarded by `--if-status open`, and spawns `lead` for it when
-that tier's flag is on. `gate` is a native beads type and a gate is never claimable, which is the whole
+that gate's flag is on. `gate` is a native beads type and a gate is never claimable, which is the whole
 reason a checkpoint cannot be grabbed by a worker.
 
 A **task** is work. It carries exactly one dispatching label and no metadata at all.
@@ -99,11 +99,11 @@ Two keys exist.
 
 | Key | Who writes it | On |
 |---|---|---|
-| `branch` | the planner that owns the tier — `epic/<slug>` or `feature/<slug>` | **gates only**, each carrying its own and nobody else's |
+| `branch` | the planner that owns the gate — `epic/<slug>` or `feature/<slug>` | **gates only**, each carrying its own and nobody else's |
 | `pr` | the loop, then the Stop hook | never written by a planner |
 
-No `base` key and no `tier` key. A copy of either is a fact that can disagree with the gate that decides it,
-and nothing compares them.
+Those two and nothing else. A third key would be a fact that can disagree with the gate that decides it, and
+nothing compares them.
 
 Everything else is derived from the id, including the pull-request target — `main` when the ticket's owner
 is the epic gate, otherwise the epic gate's `branch`. The loop calls that target `prTarget` and nothing on a
@@ -146,30 +146,30 @@ and **only the review blocks the feature gate.**
 **One linked line, never a fan.** Two ready tickets on one branch is the failure that makes, and the
 `blocks` chain is the only thing preventing it.
 
-## Every tier has two ends: a start gate and a gate
+## Every gate has two ends: a start gate and a gate
 
 The same pair at both altitudes:
 
 | | **The start gate** | **The gate** |
 |---|---|---|
 | What it is | a `bypass` ticket — the **Epic start** or the **Feature start** | the epic gate or the feature gate |
-| Where the tier is | **where the loop enters it** | **where the tier finishes** |
+| Where the gate is | **where the loop enters it** | **where the gate finishes** |
 | What the loop does | claims it, closes it on the spot, spawns nothing | claims it by status, spawns `lead`, merges through the forge |
 | What it holds back | other epics' gates for an Epic start; the feature gates a feature needs for a Feature start | nothing — it is the end |
-| What waits on it | the head of this tier's line | the next tier's start gate |
+| What waits on it | the head of this gate's line | the next gate's start gate |
 
-**The edge between one tier's gate and another tier's start gate is the only thing that serialises tiers.**
+**The edge between one gate and another gate's start gate is the only thing that serialises gates.**
 That one edge is what lets a repo hold many of a thing and run only some of them at a time:
 
-- **Many epics in one repo, one at a time** — epic B's Epic start waits on epic A's gate, so B's whole tier
+- **Many epics in one repo, one at a time** — epic B's Epic start waits on epic A's gate, so all of B's work
   stays off the frontier until A has merged.
 - **Many features in one epic, some at a time** — feature B's Feature start waits on the feature gates it
   genuinely needs, so the features that need nothing from each other run side by side on their own branches
   while the rest wait.
 
 The dispatcher honours only the claimed ticket's own edges and never its gate, which is why the peg exists
-at all: a gate cannot hold its own tier back, because nothing the loop claims ever looks at the gate above
-it. The peg is the tier's front door, and the gate is its back door.
+at all: a gate cannot hold back the work under it, because nothing the loop claims ever looks at the gate
+above it. The peg is the gate's front door, and the gate is its back door.
 
 ## A worked tower
 
@@ -245,13 +245,13 @@ ACROSS FEATURES      shop-task-a1b2c3-2.1  waits on  shop-feature-a1b2c3-1
 ```
 
 The last two are the dominoes. Epic B cannot enter until epic A's gate closes; feature A2 cannot enter until
-feature A1's gate closes. One edge each holds a whole tier back.
+feature A1's gate closes. One edge each holds back a whole gate's worth of work.
 
 ## The walk
 
 What the loop does on each tick, in order:
 
-1. **Gates first.** A ready gate whose tier flag is on is claimed by status and handed to `lead`. Otherwise
+1. **Gates first.** A ready gate whose flag is on is claimed by status and handed to `lead`. Otherwise
    it is skipped and waits for a human.
 2. **Then the frontier.** `bd ready --claim` takes the next ticket. The claim is atomic — a bare `bd ready`
    is never run, because two loops would steal the ticket.
@@ -266,7 +266,7 @@ What the loop does on each tick, in order:
    with nothing pushed.
 8. **The next ticket in the line becomes ready**, and the tick repeats.
 
-A gate is the one thing that is not work. `lead` proves the tier — every ticket under it closed, its review
+A gate is the one thing that is not work. `lead` proves the gate — every ticket under it closed, its review
 answered, the project's own tests green, the pipeline green — and merges the branch's pull request through
 the forge, never a local merge.
 
@@ -276,15 +276,9 @@ the forge, never a local merge.
 - Every id comes from a generator. A bare `bd create` mints a flat id that reaches no gate.
 - One linked line per feature. The loop does not check.
 - Exactly one dispatching label. Zero or two parks the ticket.
-- `branch` on a gate only, never copied down a tier.
+- `branch` on a gate only, never copied down to its tickets.
 - A gate carries no label and no metadata but `branch`.
 - Only the review blocks a gate.
-- A start gate waits on other tiers' **gates**, never on the tickets inside its own tier.
+- A start gate waits on other gates, never on the tickets under its own.
 - Nobody but the Stop hook closes a ticket, and no worker closes its own.
 - A gate is claimed by status, never by `bd ready --claim`.
-
-## The word "tier"
-
-Three unrelated things wear this word in this repo. This skill means **the tickets whose id names a gate**.
-The others are **test depth** (unit, feature, e2e — what a test covers), **planning stage** (epic, feature,
-task — which planner runs), and **documentation pass**. When you mean one of the others, say which.

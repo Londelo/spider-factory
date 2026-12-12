@@ -49,7 +49,7 @@ issueTypeOf() {
         | jq -r 'if type == "array" then .[0] else . end | .issue_type // empty' 2>/dev/null
 }
 
-gateTierOf() {
+gateKindOf() {
     local id="$1"
     [[ "$id" =~ ^(.+)-(epic|feature)-([0-9a-f]+)-([0-9]+)$ ]] || return 1
     printf '%s' "${BASH_REMATCH[2]}"
@@ -64,7 +64,7 @@ readFieldOf() {
 
 # The branch a ticket's work lands on and the branch its pull request aims at, both read off the
 # gates its id names. The owner is the gate whose `branch` the work lands on: a gate owns its own
-# branch, a task owns its feature gate's, an epic-tier ticket owns the epic gate's. The pull
+# branch, a task owns its feature gate's, an epic-level ticket owns the epic gate's. The pull
 # request aims at main when the owner is the epic gate, and at the epic gate's branch otherwise.
 # Fails when the id reaches no gate — a ticket belonging to no tower is not work.
 branchResolveFailure=""

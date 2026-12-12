@@ -1,44 +1,36 @@
 ---
 name: bead-create
 description: >
-  The `bd create` command and nothing else: every parameter it takes, the flags the binary silently
-  ignores, and how to read a row back to prove the write landed. Commands and short instructions only —
-  no architecture, no reasoning, no tower. Use it whenever a row is being created.
-  Trigger: "create a ticket", "make a ticket", "bd create", "add a task", "mint an id".
+  The `bd create` command and its parameters, and nothing else — no dependencies, no reads, no
+  verification, no tower. Use it when you need to know what flag sets what on a new row.
+  Trigger: "create a ticket", "make a ticket", "bd create", "what flag sets the description".
 ---
 
 # Creating a bead
 
-## What beads is
+One local database per repository, driven by `bd`. Every unit of work is a row: an id, a title, a
+description, acceptance criteria, a priority, a type, labels, a status and an owner. The database is the
+plan — nothing reads a document or a chat summary, so whatever you knew and did not write into the row is
+gone.
 
-One local database per repository, driven by the `bd` command-line tool. Every unit of work is a real row:
-an id, a title, a description, acceptance criteria, a priority, a type, labels, a status and an owner.
-Status runs `open` → `in_progress` → `closed`, with `blocked` and `deferred` off the frontier.
-
-The database is the plan. Nothing reads a document, a stdout or a chat summary at runtime, so whatever you
-knew and did not write into the row is gone.
-
-**This skill is the command. It is not the tower.** What a tower is made of, what the ids mean, which labels
-dispatch which agent, and how the edges are wired all live in `bead-tower` — read that first if you are
-building anything structural.
+**This skill is the create command.** Dependencies are `bead-tower`'s, reads are `bead-read`'s.
 
 ## The command
 
 ```bash
-bd create "Create formatCurrency function" \
-  --id "$TASK" \
-  -d "<the complete brief — everything the worker needs, inside the row itself>" \
+bd create "<title>" \
+  --id "$ID" \
+  -d "<the complete brief>" \
   --acceptance "<the observable evidence that it is done>" \
   -t task -p 2 -l backend-logic \
   --silent
 ```
 
-`--silent` prints only the new id. Capture it: it is the argument to every `bd dep add` you run next, and
-human-readable output is not a contract.
+`--silent` prints only the new id. Capture it — human-readable output is not a contract.
 
-## Parameters
+## The parameters
 
-### The body — what the worker actually reads
+### The body
 
 | Flag | Sets | Lands in | Note |
 |---|---|---|---|
@@ -50,93 +42,36 @@ human-readable output is not a contract.
 | `--design` | design notes | `design` | your reasoning; never the worker's instructions |
 | `--notes` | notes | `notes` | prose only — worth keeping, not part of the brief |
 | `--context` | extra context | **appended to `description`** as a `## Context` section | verified: it is not its own field, so it reads back inside the brief |
-| `--metadata '<json>'` | a JSON object of your own keys | `metadata` | which keys belong on which row is `bead-tower`'s to say |
+| `--metadata '<json>'` | a JSON object of your own keys | `metadata` | which keys belong where is `bead-tower`'s to say |
 
-### The kind — what the row is
+### The kind
 
 | Flag | Sets | Lands in | Note |
 |---|---|---|---|
-| `-t`, `--type` | issue type (default `task`) | `issue_type` | `gate` is a native beads type — see §Gates below |
+| `-t`, `--type` | issue type (default `task`) | `issue_type` | `gate` is a **native** beads type — no registration. `bd list --help` names it; `bd create --help`'s own list omits it and is incomplete |
 | `-p`, `--priority` | `0`–`4` (`P0`–`P4`, 0 highest), default **2** | `priority` | P4 when nothing is set |
-| `-l`, `--labels` | labels, comma-separated | `labels` | which label belongs on which row is `bead-tower`'s to say |
+| `-l`, `--labels` | labels, comma-separated | `labels` | which label belongs where is `bead-tower`'s to say |
 | `--no-inherit-labels` | stop a parent's labels copying down | — | does nothing in a tower you built right: inheritance came from `--parent`, and you never pass one |
 | `-s`, `--status` | initial status | `status` | leave it alone — `open` is what a ticket waiting to be claimed looks like |
 
-### Edges
+### The id
 
-A ticket's position is its edges, written the moment the row exists:
-
-```bash
-bd dep add "$ticket" "$previous" --type blocks
-```
-
-**The second id is always the one that comes first** — the one that must be finished before the first may
-start. Read an edge aloud as "`<first id>` waits on `<second id>`" before you run it.
-
-At create time `--deps <type:id>` writes the same edge: bare `id`, `depends-on:` and `blocked-by:` make
-**this** issue wait on it; `blocks:` reverses it (that issue waits on this one).
-
-`--deps` types the binary accepts, verbatim from its own error: `approved-by`, `assigned-to`, `attests`,
-`authored-by`, `blocked-by`, `blocks`, `caused-by`, `conditional-blocks`, `delegated-from`, `depends-on`,
-`discovered-from`, `duplicates`, `parent-child`, `related`, `relates-to`, `replies-to`, `supersedes`,
-`tracks`, `until`, `waits-for`, `validates`. **`blocks` is the only one a tower uses** — `bead-tower` owns
-why, and it forbids `parent-child` by name.
-
-### Bulk and scripting
-
-| Flag | What it does | Note |
-|---|---|---|
-| `-f`, `--file <file.md>` | creates many issues from one markdown file | one `## Heading` + body per issue; prints every id |
-| `--dry-run` | shows what would be created, writes nothing | the cheap way to check your flags before you commit a row |
-| `--json` | machine-readable output | pair with `jq` |
-| `--id <id>` | explicit id instead of an assigned one | **never typed by hand** — `bead-tower` owns where an id comes from. Must match the database prefix or it errors; `--force` overrides |
-| `--validate` | refuses when the description lacks the sections its type requires | `-t task` demands `## Acceptance Criteria` **in the description** |
-| `--force` | create despite a prefix mismatch | almost never what you meant |
-
-## Gates are a native type
-
-An epic or a feature is `-t gate`. **`gate` is a beads type, not a custom one** — `bd list --help` names it
-alongside `task`, `epic` and `molecule`, `bd create -t gate` works in a database with `types.custom` unset,
-and `bd gate create` writes a row that comes back `issue_type: gate` with no configuration at all.
-
-Two things to know about it:
-
-- **Gate issues are normally hidden from listings.** `bd list` reported *no issues* while two gates stood
-  there. Surveying them takes `bd list -t gate --json`, and any listing that must show one alongside
-  ordinary tasks takes `--include-gates`. A bare `bd list` will convince you your epic vanished.
-- **A gate is not claimable work.** It never appears in `bd ready`, which is the whole reason a checkpoint
-  cannot be grabbed by a worker.
-
-`bd create --help` lists its types as `bug|feature|task|epic|chore|decision|spike|story|milestone` and
-omits `gate`, `merge-request`, `molecule` and `convoy`. That list is incomplete — trust `bd list --help`
-and `bd types`, not the create page.
+`--id <id>` sets an explicit id instead of an assigned one. **Never type one by hand** — `bead-tower` §The id
+owns where an id comes from. It must match the database prefix or it errors; `--force` overrides.
 
 ## Accepted, and quietly ignored
 
 Verified against the binary: `-e`/`--estimate`, `--due`, `--skills` and `-a`/`--assignee` are all
-**accepted at create and never come back** — `bd show --json` has no key for them and `bd list --json`
-carries no `labels` either. Never put a fact in a flag that does not survive the write: put it in `-d`.
+**accepted at create and never come back** — `bd show --json` has no key for them. Never put a fact in a
+flag that does not survive the write: put it in `-d`.
 
-And these belong to other subsystems, not to planning: `--graph`, `--waits-for`, `--waits-for-gate`,
+These belong to other subsystems, not to planning: `--graph`, `--waits-for`, `--waits-for-gate`,
 `--mol-type`, `--wisp-type`, `--event-*`, `--ephemeral`, `--storage-class`, `--no-history`, `--repo`,
-`--spec-id`. (`--metadata` is not on that list — it round-trips and reaches the dispatcher.
-`--external-ref` round-trips too, for when a bead mirrors something outside, but it is **absent** from the
-claim payload, so nothing the loop needs may live there.)
+`--spec-id`, `--parent`. (`--metadata` is not on that list — it round-trips and reaches the dispatcher.
+`--external-ref` round-trips too, but it is **absent** from the claim payload, so nothing the loop needs
+may live there.)
 
-## Proving the write
-
-The failure mode of `bd create` is not an error, it is a row that looks fine. Read it back the moment you
-create it:
-
-```bash
-bd show --json "$TASK" | jq '.[-1] | {issue_type, labels: (.labels // []), acceptance_criteria, metadata}'
-bd show --json "$TASK" | jq '.[-1].dependencies'    # the edges you wrote, with dependency_type
-```
-
-Three things that bite: `bd show --json` returns a **JSON array**, so a bare `.labels` fails — index
-`.[-1]` (or `.[0]`); `labels` can be JSON `null` rather than `[]`, so default it; and a wrong key returns
-`null` **without erroring**, which is how a broken write survives a whole session.
-
-**One edge per pair, and a second add is swallowed without a word.** Verified: beads keeps a single edge
-between any two issues whatever its type, so an edge of another type already on the pair eats your `blocks`
-add and reports success. Read `.dependencies` back after wiring, not just before.
+Bulk and scripting: `-f <file.md>` creates many issues from one markdown file, one `## Heading` + body per
+issue; `--dry-run` shows what would be created and writes nothing; `--json` gives machine-readable output;
+`--validate` refuses when the description lacks the sections its type requires (`-t task` demands
+`## Acceptance Criteria` **in the description**).

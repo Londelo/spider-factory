@@ -122,9 +122,9 @@ worker covers the wrong depth of coverage, and nothing it reports will tell you 
 
 One edge is yours, because you are the only one who ever sees both its ends: **the epic's review waits on
 its e2e suite**, and nothing else. The other epic edge — the suite waiting on every feature gate — is
-written by `plan-feature`, one edge per feature, because those gates do not exist yet. `bead-create` §Edges
-owns the command, how to read an edge, and what a reversed one costs; `bead-tower` §What an epic is made of
-owns which edges exist at all.
+written by `plan-feature`, one edge per feature, because those gates do not exist yet. `bead-tower`
+§What an epic is made of owns which edges exist at all, and §The walk owns what an edge does; `bead-read`
+owns the command and what a reversed one costs.
 
 Never let the review land before the suite.
 
@@ -134,7 +134,7 @@ Any "no" means fix the ticket, not the report.
 
 - [ ] Would a worker spawned with nothing but this ticket and its description know exactly what to do?
 - [ ] Gate: type `gate` with **zero** labels. Ticket: type `task` with **exactly one** label from the closed set?
-- [ ] Every row read back the way `bead-create` §Proving the write says to read it?
+- [ ] Every row read back the way `bead-read` says to read it?
 - [ ] Every ordering requirement a real `blocks` edge you wrote, and no `parent-child` edge anywhere?
 - [ ] The **review is the only ticket blocking the gate**, and nothing else points at it?
 - [ ] The chain pointing the right way — the review waits on the e2e suite?
@@ -184,9 +184,8 @@ knowledge — if you can't confirm it from a real source, say so in `Notes`.
 
 ## Create the tickets
 
-Scoping done — now make the rows. `bead-create` is already loaded and owns the whole write — every flag, the
-generators, the registration check, the survey of what already exists, and the read-back are all in there.
-The schema above says what goes into them.
+Scoping done — now make the rows. `bead-create` owns the command and every parameter on it, `bead-tower`
+§The id owns where the id comes from, and the schema above says what goes into the body.
 
 Create in the order they run — gate first, with its `branch` and nothing else in metadata, then the e2e
 suite, then the review, neither carrying any branch metadata — then wire the one edge.

@@ -140,7 +140,7 @@ Any "no" means fix the ticket, not the report.
 
 - [ ] Would a worker spawned with nothing but this ticket and its description know exactly what to build?
 - [ ] Type `task`, priority inherited, and **exactly one** label from the five?
-- [ ] Every row read back the way `bead-create` §Proving the write says to read it?
+- [ ] Every row read back the way `bead-read` says to read it?
 - [ ] Does **every** ticket carry **no** metadata at all, and did every id come out of `create-task.sh`, so
       the loop can reach the gates from it?
 - [ ] Did you write **no edge at all**, anywhere in what you did?
@@ -196,8 +196,8 @@ similar feature end to end, read the tsconfig/eslint/test-runner configs, trace 
 
 ## Create the tickets
 
-Scoping done — now make the rows. `bead-create` is already loaded and owns the whole write — every flag, the
-generator, and the read-back are all in there. The schema above says what goes into them; the template in
+Scoping done — now make the rows. `bead-create` owns the command and every parameter on it, `bead-tower`
+§The id owns where the id comes from, the schema above says what goes into the body, and the template in
 `.claude/shared/plan-tasks/` in the factory checkout says what goes into the brief.
 
 Create them **in the order above**, one label from the five, none of them carrying any `--metadata`, and

@@ -156,17 +156,16 @@ a feature's suite from its review, and to check that no ticket arrived mis-label
 ## The edges — you own every one
 
 The agent standing next to both ids is the only one that can ever wire them, and after the planners return
-you are standing next to all of them. `bead-create` §Edges owns the command, how to read an edge and what a
-reversed one costs; `bead-tower` §What a feature is made of owns which edges exist. What is yours is the
-order and the cross-feature edges:
+you are standing next to all of them. `bead-tower` §What a feature is made of owns which edges exist, and
+`bead-read` owns the command, how to read an edge and what a reversed one costs. What is yours is the order
+and the cross-feature edges:
 
 - **every ticket waits on exactly one predecessor** — one pure line, the peg at its head, so the head of the
   line waits on the peg and never the peg on the head. Not two, not "all of the above", not a phase's worth.
 - **this feature's gate blocks the epic's e2e ticket** — one edge per feature. This is what holds the epic
   tier off the frontier until every feature has merged.
 
-`bead-create` §Proving the write owns reading them back — an edge that silently never landed is the whole
-failure mode here.
+`bead-read` owns reading them back — an edge that silently never landed is the whole failure mode here.
 
 ### Reordering, and the floor under it
 
@@ -202,7 +201,7 @@ Any "no" means fix the ticket, not the report.
 - [ ] Would a worker spawned with nothing but this ticket and its description know exactly what to do?
 - [ ] Gate: type `gate` with **zero** labels. Feature start: type `task` with the one label `bypass`. Every
       other ticket: type `task` with **exactly one** label from the closed set?
-- [ ] Every row read back the way `bead-create` §Proving the write says to read it?
+- [ ] Every row read back the way `bead-read` says to read it?
 - [ ] Every ordering requirement a real `blocks` edge you wrote, and no `parent-child` edge anywhere?
 - [ ] Every ticket read back on its own, so no label went unchecked?
 - [ ] **One** feature gate per complete user-facing flow, and **one** Feature start per feature — no feature

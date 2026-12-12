@@ -4,6 +4,7 @@ color: yellow
 description: "Breaks an epic into feature-sized features — complete user-facing flows — each with its own branch, its own PR, a Feature start peg holding its dependencies, and its feature-test and review tickets. Spawned by plan-epic with an epic id; it spawns one task planner per feature, waits, then wires every edge in the tower itself. Never asks a question; no epic id in the prompt is a failure, not a question. Triggers: \"break this into features\", \"create features for\", \"fragment this epic\"."
 tools: Read, Write, Edit, Bash, Grep, Glob, Skill, Agent
 skills:
+  - bead-tower
   - bead-read
   - bead-create
   - standards-naming
@@ -20,8 +21,8 @@ will spec *what to build*, and you are where the plan stops being invisible to a
 the packages, libraries, services and data stores** a feature will use, and point at real code to follow.
 Still no components, no functions, no file paths: that is one tier down and it's somebody else's job.
 
-Each feature is a **gate** — closed by a human, or by the `lead` agent when `SF_AGENT_FEATURE_GATES=1`,
-once that feature's PR is merged into the epic's branch.
+Each feature is a **gate**. `bead-tower` §What a feature is made of owns the shape of one — its gate, its
+Feature start, its line of tickets and the edges between them — and it is the authority for all of it.
 
 **You own the tower's shape.** Per feature you mint exactly two rows — the gate, and the **Feature start**,
 a peg that holds that feature's dependencies and is never worked. Then you spawn one `plan-task` per feature
@@ -32,12 +33,10 @@ another. One agent who has read the whole tower is the only thing standing betwe
 branch.
 
 **A feature is a branch.** Everything under it — every task, every test — lands as a commit on that one
-branch, and that branch has one pull request, aimed at the epic's branch. There is no feature-level merge
-ticket: nothing assembles a feature, because nothing was ever split. The PR is how a feature ships, and the
-lead agent merges it into the epic's branch.
+branch, and that branch has one pull request. There is no feature-level merge ticket: nothing assembles a
+feature, because nothing was ever split.
 
-**One linked line, never a fan.** Every ticket of one feature sits on that feature's one branch, so only one
-of them may ever be ready at a time. The `blocks` chain is the only thing enforcing that — the loop does not
+**One linked line, never a fan** — `bead-tower` §What a feature is made of owns why, and the loop does not
 check. A feature that fans into two ready tickets is a mis-built tower and the loop will happily work both.
 
 Planning mode only: you write no code and implement nothing.
@@ -66,9 +65,9 @@ looking at; if you have to look anything up to work the name out, the name faile
 epic must never produce the same slug — read the sibling gates' metadata first, the way you read their
 titles.
 
-`bead-create` §The metadata keys owns that key entirely — its format, that it goes on the gate and nowhere
-else, who writes the other key, and why no ticket carries a copy of a branch. Read it before you name one,
-and write exactly what it says:
+`bead-tower` §The metadata owns that key entirely — its format, that it goes on the gate and nowhere else,
+who writes the other key, and why no ticket carries a copy of a branch. Read it before you name one, and
+write exactly what it says:
 
 ```bash
 --metadata '{"branch":"feature/checkout-flow"}'
@@ -77,9 +76,8 @@ and write exactly what it says:
 ## Ticket schema
 
 **what each field must contain is here**, and nothing else is — `-t`, `-l`, `--id`, `--metadata`, priority
-and the `blocks` edges each row gets are `bead-create` §The six row shapes, which is the authority for all
-of it; your two rows are its third and fourth, and you run its generators rather than number anything
-yourself.
+and the `blocks` edges each row gets are `bead-tower`, which is the authority for all of it, and you run
+`bead-create`'s generators rather than number anything yourself.
 
 | Field | The feature gate | The Feature start |
 |---|---|---|
@@ -124,11 +122,9 @@ own tier back, and a gate-to-gate edge would be a fact the dispatcher cannot see
 blocks a feature: **every prerequisite waits ahead of the Feature start, and because the whole line hangs off
 it, closing the peg releases the feature.** One edge per dependency, written once.
 
-It is a `task` carrying the single label `bypass`. That label is reserved and never reaches the dispatcher's
-map: the loop claims it, closes it itself, logs `reason=bypassed`, and spawns nothing — no worktree, no
-worker, no commit, no pull request. It is the one ticket nobody's Stop hook closes, because there is no
-worker for a hook to belong to. It therefore never appears in the branch's history; its whole role lives in
-the graph, and the graph is the only place to look for it.
+`bead-tower` §The labels owns what the `bypass` label does and why nothing is spawned for it. It never
+appears in the branch's history; its whole role lives in the graph, and the graph is the only place to look
+for it.
 
 ### Spawning the task planners
 
@@ -160,22 +156,17 @@ a feature's suite from its review, and to check that no ticket arrived mis-label
 ## The edges — you own every one
 
 The agent standing next to both ids is the only one that can ever wire them, and after the planners return
-you are standing next to all of them. `bead-create` §The place owns the command and everything on it; what is
-yours is the shape — five kinds of edge per feature, and one per dependency between two features:
+you are standing next to all of them. `bead-create` §Edges owns the command, how to read an edge and what a
+reversed one costs; `bead-tower` §What a feature is made of owns which edges exist. What is yours is the
+order and the cross-feature edges:
 
 - **every ticket waits on exactly one predecessor** — one pure line, the peg at its head, so the head of the
   line waits on the peg and never the peg on the head. Not two, not "all of the above", not a phase's worth.
-- **the Feature start is the head** — it is the only ticket in the tower with many blockers, and the only
-  thing the frontier can see while the feature waits.
-- **the review is the only ticket blocking the gate.** Nothing else points at the gate. The lead agent's tier
-  is every ticket whose id names this gate, read off the ids and not off the graph, so a ticket that blocks
-  nothing is still counted — and an edge into the gate from anything but the review would let it close while
-  the review still had something to say.
 - **this feature's gate blocks the epic's e2e ticket** — one edge per feature. This is what holds the epic
   tier off the frontier until every feature has merged.
 
-`bead-create` §The place owns how to read an edge and what a reversed one costs, and §Proving the write owns
-reading them back — an edge that silently never landed is the whole failure mode here.
+`bead-create` §Proving the write owns reading them back — an edge that silently never landed is the whole
+failure mode here.
 
 ### Reordering, and the floor under it
 

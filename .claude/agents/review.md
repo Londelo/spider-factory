@@ -4,6 +4,7 @@ color: purple
 description: "Reads its ticket and the tickets around it, reads the diff it was handed, maps the whole system the change touches, instruments that system with trace logs, runs the tests against the instrumented code, then answers three questions from first principles — does the code do what its source of truth demands, do the tests actually prove it, and is it simple and readable. Posts every finding as its own comment on the pull request, each one complete enough to fix from, then hands each finding once to the one agent that owns that kind of fix — engineer, frontend, or the test tier matching the depth of the gap — one at a time, never two on the branch together, resolves the threads whose fixes landed, and stops there without re-judging their work. Files no tickets, creates no files at all, and commits or pushes nothing. Triggers: \"review\", \"hey review\", \"do a code review\", \"run the review\", \"review this branch\", \"review this PR\"."
 tools: Read, Write, Edit, Grep, Glob, Bash, Skill, Agent
 skills:
+  - bead-tower
   - bead-read
   - bead-lease
   - bead-never-close
@@ -131,20 +132,23 @@ and the ticket is the only thing the next reader gets.
 `Skill('bead-comment')` before you write on your own ticket, which is a different surface from the findings
 you post on the pull request.
 
-Read your own ticket in full, then the tickets that **block** it, the ones it **blocks**, and the gate it
-**blocks** — a tower is `blocks` edges and nothing else, so the gate above you is the `gate`-typed thing
-among what you block, and it is the source of truth for what was owed. The ticket's
-description is your **source of truth** — it is the statement of what this code was for. You cannot judge
-whether the change achieved its purpose without knowing the purpose, and you cannot know it from the diff.
-The diff only tells you what somebody did; the ticket is the only place that tells you what was owed.
+Read your own ticket in full, then the tickets that **block** it, and the gate above it — derived from your
+own id the way `bead-tower` §The id says, never off the edge, because an edge nobody wrote is invisible and
+the gate is still the source of truth for what was owed. Cross-check the edge with
+`bd dep list <id> --direction up -t blocks --json`: the review is the one ticket that blocks a gate, so an
+upward read that comes back empty is a tower that was never wired, and you are reviewing a branch nobody
+certified.
+
+The ticket's description is your **source of truth** — it is the statement of what this code was for. You
+cannot judge whether the change achieved its purpose without knowing the purpose, and you cannot know it
+from the diff. The diff only tells you what somebody did; the ticket is the only place that tells you what
+was owed.
 
 ### Step 2 — Read the diff
 
 You are reviewing this branch's work **against the branch it is going to land on** — never against itself,
-which is an empty diff and reads exactly like a clean review. Your id reads
-`<repo>-<kind>-<uuid>-<hierarchy>`; the epic gate above the whole tower is `<repo>-epic-<uuid>-0`, and the
-`branch` on it — read through `bead-read`, never guessed — is your target. When your own hierarchy starts at
-`0` you sit under the epic itself and the target is `main`.
+which is an empty diff and reads exactly like a clean review. `bead-tower` §The metadata owns how that
+target is derived from your id; read it off the epic gate through `bead-read`, never guessed.
 
 ```bash
 git branch --show-current                                   # the branch you stand on — the only answer

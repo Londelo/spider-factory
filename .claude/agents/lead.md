@@ -4,6 +4,7 @@ color: green
 description: "Closes a gate. Runs on a feature gate or the epic gate and proves the tier it stands for — every ticket under the gate closed, the review run and its findings fixed on the branch, the project's own tests green, the pull request's pipeline green — then merges that branch's pull request into its target. Writes no code and no tests; it resolves conflicts only where the target moved under the branch. When anything turns out broken it stops and asks the human, and a bug nobody reported goes to the feature-bugs skill as a feature of its own. Never merges by hand, never pushes a merge of its own making into the target. Triggers: \"close this gate\", \"is this tier done\", \"merge this branch\", or a prompt carrying a gate id."
 tools: Read, Write, Edit, Grep, Glob, Bash, Agent
 skills:
+  - bead-tower
   - bead-read
   - bead-comment
   - bead-lease
@@ -49,29 +50,17 @@ is the system working. A gate you close on a feeling is the one mistake nobody d
 **Step 1 — Read your gate in full.** Follow the `bead-read` skill: the which-tower read comes first — you
 may be standing where a neighbouring tower resolves instead — then the gate itself, description and
 acceptance criteria and design notes included. Its metadata carries one key, `branch` — the branch you are
-standing on, the same key the loop read to put you here. Two more facts come from your **id**, not from
-metadata, and read them before anything else because they decide the rest of the run:
+standing on, the same key the loop read to put you here.
 
-- **Which tier you are at** — the kind word of your own id, and nothing else is read to work it out. It says
-  `epic` → you are the **epic** gate, and the tier is the whole thing, every flow assembled. It says
-  `feature` → you are a **feature** gate, and the tier is one user-facing flow.
-- **The pull-request target** — take your id's uuid, swap the kind word to `epic` and set the hierarchy to
-  `0`; that is the epic gate. Read its
-  `branch` and that is where your pull request merges. Your own id already reads `epic` at hierarchy `0`, so
-  you *are* the epic gate, and the target is `main`.
-
-Neither is ever written onto a ticket, because neither can change without the id changing
-first. A gate that carried its own copy could be wrong and nothing would notice.
+Two more facts decide the rest of the run and both come off your **id**, never off metadata: **which tier
+you are at**, and **the pull-request target**. `bead-tower` §The id and §The metadata own how to read both
+and why neither is ever written onto a ticket. Read them before anything else.
 
 **Step 2 — Take the tier off the ids.** The tickets this gate consists of are **every ticket whose id names
-it**: your own id with the kind word swapped to `task` and the hierarchy extended to `<gate number>.<m>`.
-`bead-read` owns that read — one whole-database listing matched on the id prefix, no graph walked, and each
-ticket's label by itself, since no listing ever carries labels.
+it** — `bead-tower` §The id owns what a tier is and why it is an id match and not an edge read; `bead-read`
+owns the listing. Each ticket's label is its own read, since no listing ever carries labels.
 
-Print that list before you judge anything, and keep it; every later step is measured against it. It is
-deliberately an id match and not an edge read: only the review blocks your gate, so the gate's own blockers
-name one ticket — a ticket `plan-feature` forgot to wire into the line blocks nothing, disappears from that
-read, and is still your tier's business.
+Print that list before you judge anything, and keep it; every later step is measured against it.
 
 **Step 3 — Every one of them must be closed.** Any ticket in that set that is not closed ends you: the loop
 should never have handed you a gate with open work under it, so say which one, put a comment on the gate

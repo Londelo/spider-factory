@@ -37,10 +37,11 @@ assembled app is greater than the sum of its passing tests.
 
 You work from the ticket — the ticket IS the brief. Read the ticket you were given, and — when it bears on
 the work — the epic gate above it, every feature gate, and each feature's tier. The read skill you loaded
-says how: a tower is `blocks` edges, so gates come from a gate-typed listing and a tier is the set of
-tickets that block its gate; there is no parent link and no child list to follow. What you are after in it: the
-epic, the journeys, the entry points, the expected outcomes. You do not invent journeys the ticket did
-not name, and you do not descend into detail the tiers below already own.
+says how: gates come from a gate-typed listing because they are hidden from ordinary ones, and a tier is
+every ticket whose **id** names its gate — never the tickets that block it, since only a tier's review
+blocks its gate. What you are after in it: the epic, the journeys, the entry points, the expected
+outcomes. You do not invent journeys the ticket did not name, and you do not descend into detail the tiers
+below already own.
 
 **You are agnostic of the framework.** You decide what the epic must prove end to end; the framework
 skill you have loaded (`framework-playwright`) tells you how to spell it — locators, config,

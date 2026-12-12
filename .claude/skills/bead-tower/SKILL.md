@@ -1,0 +1,185 @@
+---
+name: bead-tower
+description: >
+  How a beads tower is built and how the loop walks it: the id grammar, the two node types, the
+  blocks-only rule, what an epic is made of, what a feature is made of, the labels that pick a worker, the
+  branch and target each ticket inherits, and the tick-by-tick walk. The shape and the rules only — the
+  `bd` commands are in `bead-read` and `bead-create`, and what a ticket's description looks like is the
+  planners' to say.
+  Trigger: "how is the tower built", "what goes in an epic", "what wires this up", "tower architecture",
+  "how does the loop walk this", "what blocks what", "is this tower built right".
+---
+
+# The tower
+
+## The three facts
+
+A tower is three facts and nothing else:
+
+| Fact | Where it lives |
+|---|---|
+| **where a ticket sits** | its **id** |
+| **what a ticket is** | `issue_type` — `gate` or `task`, and nothing else |
+| **what order things run in** | `blocks` edges |
+
+Membership is never an edge. Order is never an id. Keep those apart and the tower is simple; mix them and
+you get a ticket that runs whenever it likes, on a branch somebody else is already on.
+
+## The id
+
+`<repo>-<kind>-<uuid>-<hierarchy>` — as in `foobar-task-a7f3c9-1.3`.
+
+| Piece | Rule |
+|---|---|
+| `<repo>` | this database's own issue prefix. beads refuses any id that does not begin with it |
+| `<kind>` | `epic` or `feature`, **and only on a gate**. Every other row reads `task` |
+| `<uuid>` | lowercase hex, **one per tower** — minted with the epic gate and copied down from it ever after |
+| `<hierarchy>` | `0` the epic gate, `1 2 3` its features, `<gate number>.<m>` a ticket below that gate |
+
+Two generators print these and nothing else does: `CLI/src/create-beads/create-gate.sh` and
+`create-task.sh`, which live in the factory checkout. **Never type an id and never copy one from a sibling.**
+
+`<m>` carries no meaning. There is no reserved slot, no `.1` that means suite, no role in the digits —
+`create-task.sh` refuses a third argument outright. Which ticket runs when is the graph's to say, and a
+number is never compared or reasoned about.
+
+Three things the id resolves. The loop reads all three and none of them is stored anywhere:
+
+- **Your feature gate** — swap the kind word to `feature`, cut the hierarchy at the last dot.
+- **Your epic gate** — swap the kind word to `epic`, set the hierarchy to `0`.
+- **Your tier** — every ticket whose id names your gate. The prefix, never the graph: a ticket the planner
+  forgot to wire still belongs to its gate's tier and still gets counted by the lead.
+
+An id that reaches no gate is refused, logged `reason=no-epic-gate`, and left claimed on purpose — the lease
+parks it off the frontier instead of the loop spinning on it.
+
+## The two node types
+
+`gate` and `task`. That is the whole set.
+
+A **gate** is a checkpoint, not work. It carries no label, holds one metadata key, and never appears in
+`bd ready` — the loop claims one by status, guarded by `--if-status open`, and spawns `lead` for it when
+that tier's flag is on. A gate on a built-in type shows up in `bd ready` as claimable work, which is a model
+bug.
+
+A **task** is work. It carries exactly one dispatching label and no metadata at all.
+
+There is no parenthood. No `parent` field, no `--parent`, no `parent-child` edge, anywhere. Beads refuses a
+`blocks` edge from an ancestor to its own descendant, so parenthood is precisely what made a gate
+unenforceable.
+
+## The labels
+
+The `AGENT` map in `CLI/src/beads-loop/index.sh` is the only label→agent binding, and nothing derives an
+agent name from a label:
+
+| Label | Agent |
+|---|---|
+| `backend-logic` | `engineer` |
+| `frontend-ui` | `frontend` |
+| `unit-tests` | `tester-unit` |
+| `feature-test` | `tester-feature` |
+| `epic-e2e-test` | `tester-e2e` |
+| `feature-review` | `review` |
+| `epic-review` | `review` |
+
+**Exactly one** of a ticket's labels must be a key of that map. Zero or two leaves it claimed and logged
+`reason=label-ambiguous` — work that silently never happens. `lead` is the one agent no label reaches.
+
+`bypass` is the one reserved label and it is deliberately not in the map. It belongs to a Feature start and
+to nothing else: the loop claims it, closes it on the spot, logs `reason=bypassed`, and spawns nothing.
+
+Three names that are never interchangeable: a **label** is a string on the row and the one that dispatches;
+a **category** is a display hint that picks which brief under `.claude/shared/plan-tasks/` a ticket is
+copied from; an **agent** is a real file in `.claude/agents/`, spawned by its bare name.
+
+## The metadata
+
+Two keys exist.
+
+| Key | Who writes it | On |
+|---|---|---|
+| `branch` | the planner that owns the tier — `epic/<slug>` or `feature/<slug>` | **gates only**, each carrying its own and nobody else's |
+| `pr` | the loop, then the Stop hook | never written by a planner |
+
+No `base` key and no `tier` key. A copy of either is a fact that can disagree with the gate that decides it,
+and nothing compares them.
+
+Everything else is derived from the id: **where the work lands** is the branch of the gate its id names, and
+**what its pull request aims at** is `main` when that owner is the epic gate, otherwise the epic gate's
+`branch`. The loop calls the second one `prTarget` and nothing on a ticket ever says it.
+
+## What an epic is made of
+
+One gate, and under it exactly two tickets:
+
+```
+<repo>-epic-<uuid>-0         the epic gate          branch epic/<slug>
+<repo>-task-<uuid>-0.<m>     epic-e2e-test          the broad suite
+<repo>-task-<uuid>-0.<m>     epic-review            the review
+```
+
+The e2e ticket waits on every feature gate. The review waits on the e2e ticket. **Only the review blocks the
+epic gate** — nothing else points at it.
+
+## What a feature is made of
+
+One gate, and under it one line:
+
+```
+<repo>-feature-<uuid>-<n>           the feature gate        branch feature/<slug>
+<repo>-task-<uuid>-<n>.<m>  bypass                 the Feature start
+<repo>-task-<uuid>-<n>.<m>  backend-logic     ┐
+<repo>-task-<uuid>-<n>.<m>  frontend-ui       │ one linked line,
+<repo>-task-<uuid>-<n>.<m>  unit-tests        │ in the order the code
+<repo>-task-<uuid>-<n>.<m>  feature-test      │ needs them
+<repo>-task-<uuid>-<n>.<m>  feature-review    ┘
+```
+
+The Feature start is the only ticket in the tower with many blockers — one edge per prerequisite feature
+gate — and the head of the line hangs off it. Every other ticket waits on **exactly one** predecessor. The
+suite is second-to-last, the review last, and **only the review blocks the feature gate.**
+
+**One linked line, never a fan.** Two ready tickets on one branch is the failure that makes, and the
+`blocks` chain is the only thing preventing it — the loop does not check.
+
+## The walk
+
+What the loop does on each tick, in order:
+
+1. **Gates first.** A ready gate whose tier flag is on is claimed by status and handed to `lead`. Otherwise
+   it is skipped and waits for a human.
+2. **Then the frontier.** `bd ready --claim` takes the next ticket. The claim is atomic — a bare `bd ready`
+   is never run, because two loops would steal the ticket.
+3. **The id decides the git world.** Its feature gate's `branch` is where the work lands; the epic gate's
+   `branch` is what the pull request aims at. An id that reaches no gate is refused and left claimed.
+4. **The label decides the worker.** Exactly one key of the `AGENT` map picks the agent.
+5. **A worktree is built or reused for that branch**, and the session starts inside it with no environment
+   at all — every fact the worker needs is a literal in its prompt.
+6. **The worker works and commits.** It never closes its own ticket.
+7. **The Stop hook finishes it.** Only a session the harness reports `done` lands work: commit, push, find
+   or open the branch's pull request, write `pr`, close the task. Anything else leaves the ticket claimed
+   with nothing pushed.
+8. **The next ticket in the line becomes ready**, and the tick repeats.
+
+A gate is the one thing that is not work. `lead` proves the tier — every ticket under it closed, its review
+answered, the project's own tests green, the pipeline green — and merges the branch's pull request through
+the forge, never a local merge.
+
+## The rules that break the tower
+
+- `blocks` edges only. No `parent-child`, no `--parent`, anywhere.
+- Every id comes from a generator. A bare `bd create` mints a flat id that reaches no gate.
+- One linked line per feature. The loop does not check.
+- Exactly one dispatching label. Zero or two parks the ticket.
+- `branch` on a gate only, never copied down a tier.
+- A gate carries no label and no metadata but `branch`.
+- Only the review blocks a gate.
+- Nobody but the Stop hook closes a ticket, and no worker closes its own.
+- A gate is claimed by status, never by `bd ready --claim`.
+
+## The word "tier"
+
+Three unrelated things wear this word in this repo. This skill means **the tickets whose id names a gate**.
+The others are **test depth** (unit, feature, e2e — what a test covers), **planning stage** (epic, feature,
+task — which planner runs), and **documentation pass**. When you mean one of the others, say which.

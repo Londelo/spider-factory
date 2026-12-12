@@ -150,7 +150,7 @@ never off what you remember minting:
 
 Read the whole tower back through `bead-read`: every id, gates included, then each ticket's title, type and
 labels one at a time — **no listing ever carries labels**, so the label of every ticket is its own read. That
-is the only way to find the epic's e2e ticket (the epic tier's one ticket labelled `epic-e2e-test`), to tell
+is the only way to find the epic's Epic start (the epic tier's one ticket labelled `bypass`), to tell
 a feature's suite from its review, and to check that no ticket arrived mis-labelled or with two labels on it.
 
 ## The edges — you own every one
@@ -162,7 +162,7 @@ and the cross-feature edges:
 
 - **every ticket waits on exactly one predecessor** — one pure line, the peg at its head, so the head of the
   line waits on the peg and never the peg on the head. Not two, not "all of the above", not a phase's worth.
-- **this feature's gate blocks the epic's e2e ticket** — one edge per feature. This is what holds the epic
+- **this feature's gate blocks the epic's Epic start** — one edge per feature. This is what holds the epic
   tier off the frontier until every feature has merged.
 
 `bead-read` owns reading them back — an edge that silently never landed is the whole failure mode here.
@@ -212,7 +212,7 @@ Any "no" means fix the ticket, not the report.
       predecessor?
 - [ ] Is every `unit-tests` ticket immediately behind the `backend-logic` ticket it tests, nothing between?
 - [ ] Is the suite second-to-last and the review last, and does the **review alone** block the gate?
-- [ ] Does every feature gate block the epic's e2e ticket, one edge each?
+- [ ] Does every feature gate block the epic's Epic start, one edge each?
 - [ ] Is every feature-to-feature edge one real dependency you can name, hanging off a Feature start, and no
       more of them than you can justify?
 - [ ] No two ready tickets of one feature, and no two tickets of any feature touching one file ready together?

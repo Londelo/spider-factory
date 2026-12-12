@@ -110,16 +110,22 @@ Everything else is derived from the id: **where the work lands** is the branch o
 
 ## What an epic is made of
 
-One gate, and under it exactly two tickets:
+One gate, and under it three tickets:
 
 ```
 <repo>-epic-<uuid>-0         the epic gate          branch epic/<slug>
+<repo>-task-<uuid>-0.<m>     bypass                 the Epic start
 <repo>-task-<uuid>-0.<m>     epic-e2e-test          the broad suite
 <repo>-task-<uuid>-0.<m>     epic-review            the review
 ```
 
-The e2e ticket waits on every feature gate. The review waits on the e2e ticket. **Only the review blocks the
-epic gate** — nothing else points at it.
+**The Epic start is the epic's front gate**, and it works exactly like the Feature start: a `bypass` ticket
+the loop claims and closes on the spot, spawning nothing, whose only job is to hold the tier back. Every
+feature gate blocks it, and the e2e suite hangs off it instead of off every feature gate directly — so the
+epic tier cannot start until every feature has merged, and the whole epic waits on one ticket rather than on
+N edges into the suite.
+
+The review waits on the e2e ticket. **Only the review blocks the epic gate** — nothing else points at it.
 
 ## What a feature is made of
 

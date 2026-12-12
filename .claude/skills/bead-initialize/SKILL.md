@@ -58,10 +58,11 @@ This creates `.beads/` with the Dolt-backed database and writes a beads section 
 `bd where` proves which database this directory resolves to — bd walks **up**, so it answers for the
 nearest `.beads/` above you, not the one you think you are in.
 
-### Step 3b: Register the `gate` type and the `failed-agent` status (the tower does not work without them)
+### Step 3b: Register the `failed-agent` status (the tower does not work without it)
 
-Epics and features are `-t gate`, a **custom** type. `bd` does not refuse an unregistered type — it
-accepts `gate`, writes the row, and hides it, so a broken tower and a working one look identical.
+Epics and features are `-t gate`, and **`gate` is a native beads type** — no registration, no
+`types.custom`, nothing to check. `bd list --help` names it, and `bd gate create` writes one with no
+configuration at all.
 
 `failed-agent` is a **custom status**, and it is what parks a dead worker's ticket. **A person sets it** —
 `bd update <ticket> --status failed-agent` — and nothing else ever does: the only hook in the system is the
@@ -76,14 +77,12 @@ the status has to be set by hand: it is the whole of the parking, and nothing pa
 it.
 
 ```bash
-bd config set types.custom "gate"
-bd types                                    # `gate` must be listed here before you create anything
 bd config set status.custom "failed-agent:frozen"
 bd config get status.custom                 # must read back `failed-agent:frozen`
 ```
 
-Both are per-database settings, so a tower created before these lines existed does not have them — run the
-two `bd config set` lines in it too, before you dispatch anything there.
+A status is a per-database setting, so a tower created before this line existed does not have it — run it
+in that tower too, before you dispatch anything there.
 
 ### Step 4: Set up Claude Code integration
 

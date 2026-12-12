@@ -503,7 +503,7 @@ when `SF_AGENT_EPIC_GATES=1`.
 
 ```
 id:       box-epic-7f3a9c-0          ← the kind word says epic, the hierarchy 0 says top of the tower
-type:     gate                       (custom type: bd config set types.custom \"gate\")
+type:     gate                       (a native beads type — no registration needed)
 labels:   none — a gate carries zero labels, so no label can ever dispatch anything to it
 branch:   epic/record-box            ← plan-epic's key, and the only key this row carries
 pr:       https://github.com/…/pull/1 ← written by the LOOP, by ensureEpicGatePr

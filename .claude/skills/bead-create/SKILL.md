@@ -56,7 +56,7 @@ human-readable output is not a contract.
 
 | Flag | Sets | Lands in | Note |
 |---|---|---|---|
-| `-t`, `--type` | issue type (default `task`) | `issue_type` | `gate` is a **custom** type — see §Gates below |
+| `-t`, `--type` | issue type (default `task`) | `issue_type` | `gate` is a native beads type — see §Gates below |
 | `-p`, `--priority` | `0`–`4` (`P0`–`P4`, 0 highest), default **2** | `priority` | P4 when nothing is set |
 | `-l`, `--labels` | labels, comma-separated | `labels` | which label belongs on which row is `bead-tower`'s to say |
 | `--no-inherit-labels` | stop a parent's labels copying down | — | does nothing in a tower you built right: inheritance came from `--parent`, and you never pass one |
@@ -93,19 +93,23 @@ why, and it forbids `parent-child` by name.
 | `--validate` | refuses when the description lacks the sections its type requires | `-t task` demands `## Acceptance Criteria` **in the description** |
 | `--force` | create despite a prefix mismatch | almost never what you meant |
 
-## Gates are a custom type
+## Gates are a native type
 
-An epic or a feature is `-t gate`, registered once per database with `bd config set types.custom "gate"`
-and checkable with `bd types`.
+An epic or a feature is `-t gate`. **`gate` is a beads type, not a custom one** — `bd list --help` names it
+alongside `task`, `epic` and `molecule`, `bd create -t gate` works in a database with `types.custom` unset,
+and `bd gate create` writes a row that comes back `issue_type: gate` with no configuration at all.
 
-- `bd create -t gate` **does not refuse** an unregistered type — it accepts it and hides it, so a broken
-  gate and a working gate look identical. Register it first, check `bd types`, then create.
-- Gates are invisible to the default queries. `bd list` reported *no issues* while two gates existed.
-  Surveying them takes `bd list -t gate --json`, and any listing that must show one alongside ordinary
-  tasks takes `--include-gates`. A bare `bd list` will convince you your epic vanished.
+Two things to know about it:
 
-Never put a gate on a built-in type (`epic`, `feature`, `story`, `bug`): built-ins show up in `bd ready`
-as claimable work.
+- **Gate issues are normally hidden from listings.** `bd list` reported *no issues* while two gates stood
+  there. Surveying them takes `bd list -t gate --json`, and any listing that must show one alongside
+  ordinary tasks takes `--include-gates`. A bare `bd list` will convince you your epic vanished.
+- **A gate is not claimable work.** It never appears in `bd ready`, which is the whole reason a checkpoint
+  cannot be grabbed by a worker.
+
+`bd create --help` lists its types as `bug|feature|task|epic|chore|decision|spike|story|milestone` and
+omits `gate`, `merge-request`, `molecule` and `convoy`. That list is incomplete — trust `bd list --help`
+and `bd types`, not the create page.
 
 ## Accepted, and quietly ignored
 
@@ -136,11 +140,3 @@ Three things that bite: `bd show --json` returns a **JSON array**, so a bare `.l
 **One edge per pair, and a second add is swallowed without a word.** Verified: beads keeps a single edge
 between any two issues whatever its type, so an edge of another type already on the pair eats your `blocks`
 add and reports success. Read `.dependencies` back after wiring, not just before.
-
-## Not this command
-
-`bd create` makes rows. It does not order them beyond the edges you pass at create (real ordering is
-`bd dep add <blocked> <blocker> --type blocks`), and it does not claim, unclaim, close or heartbeat —
-`bd ready --claim` and `bd unclaim` belong to `CLI/src/beads-loop/claim.sh` and the operator alone.
-
-A creator's job is finished when the rows exist, carry their keys, and read back right.

@@ -59,8 +59,8 @@ parks it off the frontier instead of the loop spinning on it.
 
 A **gate** is a checkpoint, not work. It carries no label, holds one metadata key, and never appears in
 `bd ready` — the loop claims one by status, guarded by `--if-status open`, and spawns `lead` for it when
-that tier's flag is on. A gate on a built-in type shows up in `bd ready` as claimable work, which is a model
-bug.
+that tier's flag is on. `gate` is a native beads type and a gate is never claimable — it does not appear in
+`bd ready` at all, which is the whole reason a checkpoint cannot be grabbed by a worker.
 
 A **task** is work. It carries exactly one dispatching label and no metadata at all.
 

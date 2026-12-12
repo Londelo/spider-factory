@@ -175,6 +175,77 @@ gate.**
 **One linked line, never a fan.** Two ready tickets on one branch is the failure that makes, and the
 `blocks` chain is the only thing preventing it — the loop does not check.
 
+## A worked tower
+
+Two epics in one repo, so two uuids — epic A is `a1b2c3`, epic B is `d4e5f6`:
+
+```
+EPIC A — uuid a1b2c3
+──────────────────────────────────────────────────────────────
+shop-epic-a1b2c3-0            the epic gate        branch epic/checkout
+shop-task-a1b2c3-0.1   bypass  Epic start
+shop-task-a1b2c3-0.2  epic-e2e-test
+shop-task-a1b2c3-0.3  epic-review
+
+shop-feature-a1b2c3-1          feature A1 gate     branch feature/cart
+shop-task-a1b2c3-1.1   bypass  Feature start
+shop-task-a1b2c3-1.2  backend-logic
+shop-task-a1b2c3-1.3  unit-tests
+shop-task-a1b2c3-1.4  feature-test
+shop-task-a1b2c3-1.5  feature-review
+
+shop-feature-a1b2c3-2          feature A2 gate     branch feature/payments
+shop-task-a1b2c3-2.1   bypass  Feature start
+shop-task-a1b2c3-2.2  backend-logic
+shop-task-a1b2c3-2.3  feature-test
+shop-task-a1b2c3-2.4  feature-review
+
+EPIC B — uuid d4e5f6
+──────────────────────────────────────────────────────────────
+shop-epic-d4e5f6-0            the epic gate        branch epic/loyalty
+shop-task-d4e5f6-0.1   bypass  Epic start
+shop-task-d4e5f6-0.2  epic-e2e-test
+shop-task-d4e5f6-0.3  epic-review
+
+shop-feature-d4e5f6-1          feature B1 gate     branch feature/points
+shop-task-d4e5f6-1.1   bypass  Feature start
+shop-task-d4e5f6-1.2  backend-logic
+shop-task-d4e5f6-1.3  feature-test
+shop-task-d4e5f6-1.4  feature-review
+```
+
+Inside one feature, the line — each waits on the one above:
+
+```
+shop-task-a1b2c3-1.1  →  1.2  →  1.3  →  1.4  →  1.5  →  shop-feature-a1b2c3-1
+```
+
+And the edges, which are the whole system:
+
+```
+WITHIN A FEATURE     shop-task-a1b2c3-1.2  waits on  shop-task-a1b2c3-1.1
+                     (one predecessor each, down the line)
+
+FEATURE → EPIC       shop-task-a1b2c3-0.2  waits on  shop-feature-a1b2c3-1
+   (this epic's      shop-task-a1b2c3-0.2  waits on  shop-feature-a1b2c3-2
+    features land
+    on the suite)
+
+EPIC'S OWN LINE      shop-task-a1b2c3-0.2  waits on  shop-task-a1b2c3-0.1
+                     shop-task-a1b2c3-0.3  waits on  shop-task-a1b2c3-0.2
+                     (only the review blocks the gate)
+
+ACROSS EPICS         shop-task-d4e5f6-0.1  waits on  shop-epic-a1b2c3-0
+                     (epic A's gate blocks epic B's Epic start —
+                      and epic B's Epic start waits on NOTHING else)
+
+ACROSS FEATURES      shop-task-a1b2c3-2.1  waits on  shop-feature-a1b2c3-1
+                     (feature A1's gate blocks feature A2's Feature start)
+```
+
+The last two are the dominoes. Epic B cannot enter until epic A's gate closes; feature A2 cannot enter until
+feature A1's gate closes. One edge each holds a whole tier back.
+
 ## The walk
 
 What the loop does on each tick, in order:

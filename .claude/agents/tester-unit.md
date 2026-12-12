@@ -35,7 +35,7 @@ your job; breadth belongs to the other two tiers.
 
 You work from the ticket — the ticket IS the brief. Read the ticket you were given, plus — when it bears
 on the work — the tickets that **block** it and the gate above it; the read skill you loaded says how, and
-it finds that gate from your own id rather than off an edge, because an edge nobody wrote is invisible and
+it derives that gate from your own id rather than off an edge, because an edge nobody wrote is invisible and
 the gate is still there. What you are after in it: the function, its contract, the concrete input →
 expected output pairs, the file path, the mocks, the mode. You do not invent scope the ticket did not ask
 for.

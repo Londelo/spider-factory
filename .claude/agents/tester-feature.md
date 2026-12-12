@@ -35,7 +35,7 @@ together is exactly the bug this tier exists to catch.
 
 You work from the ticket — the ticket IS the brief. Read the ticket you were given, plus — when it bears
 on the work — the tickets that **block** it and the gate above it; the read skill you loaded says how, and
-it finds that gate from your own id rather than off an edge, because an edge nobody wrote is invisible and
+it derives that gate from your own id rather than off an edge, because an edge nobody wrote is invisible and
 the gate is still the source of truth for the flow. What you are after in it: the flow, the entry point,
 the journey steps, the locators, the mocks, the scope, the depth. You do not invent flows the ticket did
 not name.

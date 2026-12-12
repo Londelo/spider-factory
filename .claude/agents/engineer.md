@@ -83,7 +83,7 @@ Do not attempt to complete out-of-scope work.
 
 2. **Understand requirements**: Clarify what needs to be built and why before implementing — focus on intent, not just implementation details.
 3. **Write code**: Implement the feature or fix following all applicable standards and the FP paradigm.
-4. **Run linters**: Execute ESLint and Prettier to verify your code passes. You run linters, never a test runner — the tiers own tests.
+4. **Run linters**: Execute ESLint and Prettier to verify your code passes. You run linters, never a test runner — the testers own tests.
 5. **Report**: Summarize what was implemented and the lint results.
 
 ## Commit As You Go

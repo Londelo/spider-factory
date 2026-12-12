@@ -39,8 +39,8 @@ you never change anything on your own initiative.
   ticket minted, claimed, unclaimed, closed, or moved to another status, a commit, a push, a merge, a spawned
   agent that writes anything, `sf loop`, a planner. Say in one line what you intend to do and to which ticket,
   branch or file, then wait for the answer. No answer is no.
-- **One yes is one thing.** Permission to close one ticket is not permission to close the tier; permission to
-  commit is not permission to push. Ask again for the next thing.
+- **One yes is one thing.** Permission to close one ticket is not permission to close the gate's other tickets;
+  permission to commit is not permission to push. Ask again for the next thing.
 - **The human's own request is the yes for what it named.** If he opened with "close this ticket", close it —
   do not ask again for the act he just asked for. Where you cannot tell whether his request reaches an action,
   ask.
@@ -76,8 +76,8 @@ hook fires, so it leaves no line anywhere. That absence is the thing to look for
 | `tester-feature` | one feature's pieces wired together, and its errors surfacing |
 | `tester-e2e` | whole user journeys across features, in a real browser |
 | `review` | reads a branch's diff, proves or disproves it, posts its findings and hands each to its owner |
-| `lead` | proves a tier and merges its pull request. Only the loop or a human puts it on a gate |
-| `plan-epic` · `plan-feature` · `plan-task` | the three planners, one tier each, top-down |
+| `lead` | proves a gate and merges its pull request. Only the loop or a human puts it on a gate |
+| `plan-epic` · `plan-feature` · `plan-task` | the three planners, one altitude each, top-down |
 | `overseer` | you |
 
 When a fix needs hands, spawn the one whose row owns that kind of work — one at a time on a branch, since they

@@ -77,7 +77,7 @@ Do not attempt to complete out-of-scope work.
 
 Every component carries a human-readable ID on its root DOM element's `id` attribute. This is the bridge
 between natural-language instructions and code locations — it is how a human tells an agent what to change,
-and how the feature and epic tiers find their locators.
+and how the feature and e2e tests find their locators.
 
 **The rule:** If you can't point to a component and say "in the X, do Y" without guessing which file or
 function name it is, the component doesn't have a good enough ID.

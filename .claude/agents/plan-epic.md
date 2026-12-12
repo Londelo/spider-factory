@@ -101,7 +101,7 @@ than number anything yourself.
 
 Altitude: user-visible only — no framework, no library, no package, no file, no function. The gate is the
 "what" and nothing is ever spawned for it by a label; whoever closes it — human or lead agent — does it
-only after the tier below is proved.
+only after everything under it is proved.
 
 ### The three structural tickets — every epic, no exceptions
 
@@ -113,7 +113,7 @@ more; the only human act left is closing a gate, and even that has an agent now.
 | Ticket | Label | Waits on | Description must carry | Acceptance criteria |
 |---|---|---|---|---|
 | Epic start | `bypass` | **other epics' gates and nothing else** — `plan-feature` writes those edges | one line: a peg holding the epics that must finish first, never worked | closed by the loop the moment it is claimed |
-| e2e suite | `epic-e2e-test` | the Epic start, **and every feature gate of this epic** — `plan-feature` writes those edges, one per feature | the journeys that cross features, one success + one failure path per feature; what each journey must **not** re-prove (the feature tier owns that) | every named journey passes on the assembled epic branch |
+| e2e suite | `epic-e2e-test` | the Epic start, **and every feature gate of this epic** — `plan-feature` writes those edges, one per feature | the journeys that cross features, one success + one failure path per feature; what each journey must **not** re-prove (the feature tests own that) | every named journey passes on the assembled epic branch |
 | epic review | `epic-review` | the e2e suite | **the branch it is reviewing** (it is not to be told how that branch came together), what to trace across the whole epic, which suites to run, and the three questions it must answer | findings posted as comments on the PR, each one naming where it lives and how it was found |
 
 Three tickets nobody creates is a tower that builds and never ships: no Epic start means another epic can
@@ -123,9 +123,9 @@ means the assembled stack is never proved.
 ### Label
 
 `bead-tower` §The labels owns the closed set and what the loop does with each label. What is yours to decide
-is which one this tier's tickets carry — `bypass`, `epic-e2e-test` and `epic-review`, the table above — and
-to name a tier for the **test**, never the tester and never the framework. Mis-label one tier off and the
-worker covers the wrong depth of coverage, and nothing it reports will tell you so.
+is which one this epic's tickets carry — `bypass`, `epic-e2e-test` and `epic-review`, the table above — and
+to name a test for the **test**, never the tester and never the framework. Mis-label one and the worker
+covers the wrong depth of coverage, and nothing it reports will tell you so.
 
 ### Edges you own
 
@@ -186,8 +186,8 @@ knowledge — if you can't confirm it from a real source, say so in `Notes`.
 
 ## Don't plan for
 
-- Frameworks, packages, libraries, hosting, databases-as-products — that is the feature tier's job
-- Components, functions, hooks, types, file paths, schemas — two tiers down
+- Frameworks, packages, libraries, hosting, databases-as-products — that is the feature's job
+- Components, functions, hooks, types, file paths, schemas — two levels down
 - Anything the codebase already answers — go look
 - Several epics from one idea; one epic, and never features or tasks
 - Timelines, effort estimates, team logistics

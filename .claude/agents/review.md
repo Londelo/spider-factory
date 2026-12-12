@@ -334,13 +334,13 @@ to touch**, never by how severe the finding is nor which of the three questions 
 |---|---|
 | logic, data, a hook, a backend endpoint, an error path, or a coding / naming / file-organization standard in non-UI code | `engineer` |
 | a component, JSX, layout, styling, or anything the user sees | `frontend` |
-| behaviour the tests could not have failed on — a branch no test reaches, an error path nothing throws at, an assertion that pins nothing (question 2) | the tier matched to the **depth of the gap**: `tester-unit` for one back-end function alone, `tester-feature` for one feature's pieces wired together, `tester-e2e` for a journey across features |
-| a standard violated inside a test file | the tier that owns that test file |
+| behaviour the tests could not have failed on — a branch no test reaches, an error path nothing throws at, an assertion that pins nothing (question 2) | the test matched to the **depth of the gap**: `tester-unit` for one back-end function alone, `tester-feature` for one feature's pieces wired together, `tester-e2e` for a journey across features |
+| a standard violated inside a test file | the tester that owns that test file |
 
-Two rules settle every case the table leaves open. **A fixer never writes what another tier owns** — the
+Two rules settle every case the table leaves open. **A fixer never writes what another test owns** — the
 engineer writes no test and no JSX, the testers write no production code, the frontend writes no logic — so
-a finding needing both gets **two spawns**: the change to the tier that owns the change, and the proof of it
-to the tier that can prove it. And **when the depth is unclear, go one tier down** (unit before feature,
+a finding needing both gets **two spawns**: the change to the agent that owns the change, and the proof of it
+to the agent that can prove it. And **when the depth is unclear, go one test down** (unit before feature,
 feature before e2e); a narrow test nobody needed is cheap, a journey that re-tests a boundary is not.
 
 Name the agent exactly as the table spells it. Those are the only agents there are; invent no name and call

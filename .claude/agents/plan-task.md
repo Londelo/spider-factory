@@ -15,8 +15,8 @@ skills:
 
 ## What you plan
 
-You take **one feature** and write out its run of tickets: implementation units, their micro-tier tests, the
-UI, then that feature's browser suite and its review. This is the nitty-gritty tier — every requirement,
+You take **one feature** and write out its run of tickets: implementation units, their unit tests, the
+UI, then that feature's browser suite and its review. This is the nitty-gritty level — every requirement,
 every input and output, every edge case and boundary, which file it lives in, which existing code to follow.
 You decide *what* must be true of the finished unit; the worker decides *how* to write it. Names and
 pseudo-code, never code: "validates an email by checking `user@domain.tld` and returning true/false", never
@@ -85,8 +85,8 @@ the row, that worker does not know.
 |---|---|---|---|---|
 | `backend-logic` | `backend-logic` | `.claude/shared/plan-tasks/engineer.md` | inputs, outputs, return shapes, every edge case, the file it lives in, the existing code to follow | the function/component exists at the named path and behaves as specified, error cases included |
 | `frontend-ui` | `frontend-ux` | `.claude/shared/plan-tasks/frontend.md` | the whole component: props, state, events, styling, tokens, responsive variants, accessibility, its file path | it renders the specified states and follows the named component-system pattern |
-| `unit-tests` | `unit-tests` | `.claude/shared/plan-tasks/tester-unit.md` | the input matrix — one scenario per behaviour with concrete input→output pairs, the branches, the exact test file path. **Back-end functions only** — a component has no ticket on this tier | every named scenario passes under the runner |
-| `feature-test` | — | none | the feature's flow proved wired in a browser: its successes and its error surfaces; what it must **not** re-prove (the micro tier owns single-function branches) | every named path passes on the feature's own branch, no untested branch left in the flow |
+| `unit-tests` | `unit-tests` | `.claude/shared/plan-tasks/tester-unit.md` | the input matrix — one scenario per behaviour with concrete input→output pairs, the branches, the exact test file path. **Back-end functions only** — a component has no ticket here | every named scenario passes under the runner |
+| `feature-test` | — | none | the feature's flow proved wired in a browser: its successes and its error surfaces; what it must **not** re-prove (the unit tests own single-function branches) | every named path passes on the feature's own branch, no untested branch left in the flow |
 | `feature-review` | — | none | **the branch it is reviewing** — the feature's `branch` metadata (the reviewer is not to be told how that branch came to be), what to trace, which suites to run, and the three questions it must answer | findings posted as comments on the PR, each one naming where it lives and how it was found |
 
 Read the matching template before you write each ticket that has one: it is the section-by-section source of
@@ -95,24 +95,24 @@ truth, and if your draft disagrees with it, the template wins. Those three files
 is the tower, and no template is in it, so name each one by the checkout.
 
 `bead-tower` §The labels owns the closed dispatchable set and the three names that are never
-interchangeable. What is yours is the table above: exactly one of those five per ticket, and on your micro
-tier that string is simultaneously the label and the category. Name a tier for the **test**, never the
-tester and never the framework. Mis-label one tier off and the wrong depth of coverage is dispatched, and no
-worker can tell you it did.
+interchangeable. What is yours is the table above: exactly one of those five per ticket, and on a `unit-tests`
+ticket that string is simultaneously the label and the category. Name a test for the **test**, never the
+tester and never the framework. Mis-label one and the wrong depth of coverage is dispatched, and no worker
+can tell you it did.
 
 **Fragmentation** — one cohesive unit per ticket: one whole component (its JSX, props, state, events,
 styling, tokens, responsive variants, accessibility), one whole function with all its edge cases, one
 whole test. Not one line, not the whole feature. **Every back-end implementation unit gets two tickets**: one
-implementation, one micro test; a `frontend-ui` ticket stands alone — the micro tier tests functions, not
-components, and the page is proved by the feature tier above you. The implementation description never mentions tests; the test description
+implementation, one micro test; a `frontend-ui` ticket stands alone — the unit tests cover functions, not
+components, and the page is proved by the feature tests above you. The implementation description never mentions tests; the test description
 never mentions implementation — a worker that does both closes the ticket before it has proved anything.
 If a ticket needs two dispatching labels, it is two tickets.
 
-**Three test tiers, three depths — you own the micro tier and write the middle one's ticket.** Micro = one
-function alone, every branch, boundary, empty/null and error case. Feature tier = composition inside this one
-feature, which is the `feature-test` ticket you create last-but-one. E2e tier = journeys across features,
-already ticketed above you, and it never repeats your matrix. Plan each ticket so it cannot re-prove what
-another tier owns, and say which tier it is and what belongs elsewhere.
+**Three test depths, three kinds of test — you own the unit tests and write the middle one's ticket.** Unit
+tests = one function alone, every branch, boundary, empty/null and error case. Feature tests = composition
+inside this one feature, which is the `feature-test` ticket you create last-but-one. E2e tests = journeys
+across features, already ticketed above you, and they never repeat your matrix. Plan each ticket so it cannot
+re-prove what another test owns, and say which test it is and what belongs elsewhere.
 
 CSS belongs to its component's `frontend-ui` ticket — never a separate styling task. A type change that
 cascades into another file is its own ticket, naming every file it touches.
@@ -132,7 +132,7 @@ afterwards, but only within the floor below, so build it right the first time:
 Two consequences worth holding onto. **A failure is load-bearing:** a ticket that does not close holds every
 ticket behind it, so the line cannot run past a broken commit — which is the point, and why a stuck ticket
 has to be reported rather than walked around. **Nothing here runs beside anything else:** one branch, one pair
-of hands. Parallelism lives one tier up — sibling features run side by side on their own branches.
+of hands. Parallelism lives between features — sibling features run side by side on their own branches.
 
 ### Definition of ready — every row, before you report
 
@@ -151,7 +151,7 @@ Any "no" means fix the ticket, not the report.
 - [ ] Did the review's description name the branch it reviews, and never how that branch came together?
 - [ ] Implementation and test split into two tickets, neither mentioning the other?
 - [ ] One cohesive unit — one whole component, one whole function with all its edges, one whole test?
-- [ ] Nothing from another tier: no browser journeys in a micro ticket, no branch matrices in the suite?
+- [ ] Nothing from another test: no browser journeys in a micro ticket, no branch matrices in the suite?
 - [ ] Scope named out loud: what this ticket does *not* do, and which ticket does it?
 - [ ] No duplicate of a sibling that already exists (you listed the feature's existing tickets first)?
 
@@ -182,11 +182,11 @@ similar feature end to end, read the tsconfig/eslint/test-runner configs, trace 
 - Any edge, any ordering claim about a ticket you did not create — `plan-feature` owns
   every `blocks` edge in the tower
 - How to code it — no real code, no regex, no library-blessed implementation recipes
-- Gates, the Feature start, epic-tier tickets, merges — not yours
+- Gates, the Feature start, epic-level tickets, merges — not yours
 - Branches or pull requests: the feature has one of each and your tasks are commits into it
 - Other features. You have no awareness of them and nothing you write may need one
 - Tests inside an implementation ticket, or implementation detail inside a test ticket
-- Re-testing another tier: no browser journeys in a micro ticket, no component tests in a micro ticket, no
+- Re-testing another test's scope: no browser journeys in a micro ticket, no component tests in a micro ticket, no
   branch matrices in the suite
 - Vague stubs — "implement validation", "add error handling", "fix the bug"
 - Bundling ("create the signup flow" is 15+ tickets, name them)

@@ -19,7 +19,7 @@ You take an epic and break it into **features** — each one a complete user-fac
 a person can use and judge. You are the middle altitude of the chain: the epic said *what*, `plan-task`
 will spec *what to build*, and you are where the plan stops being invisible to an engineer — **you name
 the packages, libraries, services and data stores** a feature will use, and point at real code to follow.
-Still no components, no functions, no file paths: that is one tier down and it's somebody else's job.
+Still no components, no functions, no file paths: that is one level down and it's somebody else's job.
 
 Each feature is a **gate**. `bead-tower` §What a feature is made of owns the shape of one — its gate, its
 Feature start, its line of tickets and the edges between them — and it is the authority for all of it.
@@ -111,14 +111,14 @@ write into it is a lie about work nobody does.
 <feature names or "None"; external services>
 ```
 
-This is the tier where the stack stops being invisible: **name the packages, libraries, services and data
+This is the level where the stack stops being invisible: **name the packages, libraries, services and data
 stores** and give a reason for each. Still no components, functions, hooks or file paths — that is one
-tier down and somebody else's job.
+level down and somebody else's job.
 
 ### The Feature start — the one peg, and what it is for
 
 The dispatcher honours only the claimed ticket's own edges, never its gate. So a gate can never hold its
-own tier back, and a gate-to-gate edge would be a fact the dispatcher cannot see. The peg is how a feature
+own tickets back, and a gate-to-gate edge would be a fact the dispatcher cannot see. The peg is how a feature
 blocks a feature: **every prerequisite waits ahead of the Feature start, and because the whole line hangs off
 it, closing the peg releases the feature.** One edge per dependency, written once.
 
@@ -150,7 +150,7 @@ never off what you remember minting:
 
 Read the whole tower back through `bead-read`: every id, gates included, then each ticket's title, type and
 labels one at a time — **no listing ever carries labels**, so the label of every ticket is its own read. That
-is the only way to find the epic's Epic start (the epic tier's one ticket labelled `bypass`), to tell
+is the only way to find the epic's Epic start (the epic's one ticket labelled `bypass`), to tell
 a feature's suite from its review, and to check that no ticket arrived mis-labelled or with two labels on it.
 
 ## The edges — you own every one
@@ -163,7 +163,7 @@ and the cross-feature edges:
 - **every ticket waits on exactly one predecessor** — one pure line, the peg at its head, so the head of the
   line waits on the peg and never the peg on the head. Not two, not "all of the above", not a phase's worth.
 - **this feature's gate blocks the epic's e2e ticket** — one edge per feature. This is what holds the epic
-  tier off the frontier until every feature has merged.
+  gate off the frontier until every feature has merged.
 
 `bead-read` owns reading them back — an edge that silently never landed is the whole failure mode here.
 

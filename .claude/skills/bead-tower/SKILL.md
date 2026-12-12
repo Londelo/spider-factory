@@ -63,6 +63,31 @@ There is no parenthood. No `parent` field, no `--parent`, no `parent-child` edge
 `blocks` edge from an ancestor to its own descendant, so parenthood is precisely what made a gate
 unenforceable.
 
+## Every tier has two ends: a start gate and a gate
+
+The same pair, at both altitudes:
+
+| | **The start gate** | **The gate** |
+|---|---|---|
+| What it is | a `bypass` ticket — the **Epic start** or the **Feature start** | the epic gate or the feature gate |
+| Where the tier is | **where the loop enters it** | **where the tier finishes** |
+| What the loop does | claims it, closes it on the spot, spawns nothing | claims it by status, spawns `lead`, merges through the forge |
+| What it holds | everything behind it in the tier | nothing — it is the end |
+| What waits on it | the head of the tier's line | the next tier's start gate |
+
+**The edge between one tier's gate and another tier's start gate is the only thing that serialises tiers.**
+That one edge is what lets a repo hold many of a thing and run only some of them at a time:
+
+- **Many epics in one repo, one at a time** — epic B's Epic start waits on epic A's gate, so B's whole tier
+  stays off the frontier until A has merged.
+- **Many features in one epic, some at a time** — feature B's Feature start waits on the feature gates it
+  genuinely needs, so the features that need nothing from each other run side by side on their own branches
+  while the rest wait.
+
+The dispatcher honours only the claimed ticket's own edges and never its gate, which is why the peg exists
+at all: a gate cannot hold its own tier back, because nothing the loop claims ever looks at the gate above
+it. The peg is the tier's front door, and the gate is its back door.
+
 ## The labels
 
 A label is not only a name for a worker — it is **an instruction to the loop about what to do with a ticket
@@ -119,11 +144,9 @@ One gate, and under it three tickets:
 <repo>-task-<uuid>-0.<m>     epic-review            the review
 ```
 
-**The Epic start is the epic's front gate**, and it works exactly like the Feature start: a `bypass` ticket
-the loop claims and closes on the spot, spawning nothing, whose only job is to hold the tier back. Every
-feature gate blocks it, and the e2e suite hangs off it instead of off every feature gate directly — so the
-epic tier cannot start until every feature has merged, and the whole epic waits on one ticket rather than on
-N edges into the suite.
+The Epic start is this tier's **start gate** and the epic gate is its **gate** — §Every tier has two ends
+owns the pair. Every feature gate blocks the Epic start, so the epic tier cannot enter until every feature
+has merged, and the whole epic waits on one ticket rather than on N edges into the suite.
 
 The review waits on the e2e ticket. **Only the review blocks the epic gate** — nothing else points at it.
 
@@ -141,9 +164,11 @@ One gate, and under it one line:
 <repo>-task-<uuid>-<n>.<m>  feature-review    ┘
 ```
 
-The Feature start is the only ticket in the tower with many blockers — one edge per prerequisite feature
-gate — and the head of the line hangs off it. Every other ticket waits on **exactly one** predecessor. The
-suite is second-to-last, the review last, and **only the review blocks the feature gate.**
+The Feature start is this tier's **start gate** and the feature gate is its **gate** — the same pair as the
+epic, §Every tier has two ends. It is the only ticket in the tower with many blockers, one edge per feature
+gate this one genuinely needs, and the head of the line hangs off it. Every other ticket waits on **exactly
+one** predecessor. The suite is second-to-last, the review last, and **only the review blocks the feature
+gate.**
 
 **One linked line, never a fan.** Two ready tickets on one branch is the failure that makes, and the
 `blocks` chain is the only thing preventing it — the loop does not check.

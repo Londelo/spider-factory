@@ -65,24 +65,28 @@ unenforceable.
 
 ## The labels
 
-The `AGENT` map in `CLI/src/beads-loop/index.sh` is the only label→agent binding, and nothing derives an
-agent name from a label:
+A label is not only a name for a worker — it is **an instruction to the loop about what to do with a ticket
+it claims**. Most of them spawn an agent; one of them does the opposite. The `AGENT` map in
+`CLI/src/beads-loop/index.sh` is the only label→agent binding, and nothing derives an agent name from a
+label:
 
-| Label | Agent |
+| Label | What the loop does with it |
 |---|---|
-| `backend-logic` | `engineer` |
-| `frontend-ui` | `frontend` |
-| `unit-tests` | `tester-unit` |
-| `feature-test` | `tester-feature` |
-| `epic-e2e-test` | `tester-e2e` |
-| `feature-review` | `review` |
-| `epic-review` | `review` |
+| `backend-logic` | spawn `engineer` in the branch's worktree |
+| `frontend-ui` | spawn `frontend` in the branch's worktree |
+| `unit-tests` | spawn `tester-unit` in the branch's worktree |
+| `feature-test` | spawn `tester-feature` in the branch's worktree |
+| `epic-e2e-test` | spawn `tester-e2e` in the branch's worktree |
+| `feature-review` | spawn `review` in the branch's worktree |
+| `epic-review` | spawn `review` in the branch's worktree |
+| `bypass` | **spawn nothing** — close the ticket on the spot, log `reason=bypassed`, no worktree, no commit, no pull request |
 
-**Exactly one** of a ticket's labels must be a key of that map. Zero or two leaves it claimed and logged
-`reason=label-ambiguous` — work that silently never happens. `lead` is the one agent no label reaches.
+The second column is the one to read when a label misbehaves, and it is why the set can grow: a new label
+is a new behaviour, not necessarily a new agent.
 
-`bypass` is the one reserved label and it is deliberately not in the map. It belongs to a Feature start and
-to nothing else: the loop claims it, closes it on the spot, logs `reason=bypassed`, and spawns nothing.
+**Exactly one** of a ticket's labels must be a key of the `AGENT` map. Zero or two leaves it claimed and
+logged `reason=label-ambiguous` — work that silently never happens. `bypass` is deliberately not in that
+map, and `lead` is the one agent no label reaches: a gate carries no label at all.
 
 Three names that are never interchangeable: a **label** is a string on the row and the one that dispatches;
 a **category** is a display hint that picks which brief under `.claude/shared/plan-tasks/` a ticket is

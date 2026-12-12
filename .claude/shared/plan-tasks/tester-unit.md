@@ -1,6 +1,6 @@
-# Unit-Test Task Template (micro tier)
+# Unit-Test Task Template
 
-Template for `unit-tests` category tasks — the **micro tier**. Executed by the `tester-unit` agent,
+Template for `unit-tests` category tasks. Executed by the `tester-unit` agent,
 which tests **one function at a time, in isolation, exhaustively within that function**. It writes
 no wiring tests, no component renders, no browser tests: those belong to `tester-feature` and
 `tester-e2e`.
@@ -17,7 +17,7 @@ agent's skill's business (`framework-jest`) — never spell it here.
 **File:** `exact/path/to/test/file.spec.ts`
 **Unit under test:** `one back-end function` — never a module, never a feature, never a component
 **Category:** unit-tests
-**Tier:** micro (one function, alone)
+**Test:** unit (one function, alone)
 **Mode:** testing-changes | tdd
 **Depth:** light (one-liner, one scenario sufficient) | standard (happy + error + edges) | thorough (every branch, boundaries, parameterized)
 **Existing test file:** no (create new) | yes (append to `path/to/existing.spec.ts`)
@@ -54,7 +54,7 @@ agent's skill's business (`framework-jest`) — never spell it here.
 
 ### Hand Up
 - [which behaviors this proves, so `tester-feature` must not re-assert them — e.g., "all formatCurrency
-  formatting rules; the feature tier proves only that one formatted value reaches the screen"]
+  formatting rules; the feature tests prove only that one formatted value reaches the screen"]
 
 ### Run
 - Run the narrowest scope that proves the work; confirm PASS (or FAIL-first if `Mode: tdd`)
@@ -67,23 +67,23 @@ agent's skill's business (`framework-jest`) — never spell it here.
   its role doesn't cover. What the function does + its contract is the useful part.
 - **Scenarios are concrete, not placeholders.** `[Scenario 1]` signals the plan agent skipped its
   homework. The plan agent read the code, so it communicates real pairs.
-- **The input matrix lives in the plan, not the agent.** This tier is the only one allowed to be
+- **The input matrix lives in the plan, not the agent.** These tests are the only ones allowed to be
   exhaustive about one function's inputs — enumerate them here so the agent spends its effort
   asserting, not rediscovering.
-- **"Branches to cover" is the tier's definition of done.** Depth (`light/standard/thorough`)
+- **"Branches to cover" is the unit tests' definition of done.** Depth (`light/standard/thorough`)
   calibrates; the checklist proves nothing was left dark.
 - **"Test Setup" replaces "Test Structure."** describe/it/each/mocks are the agent's framework
   skill's job — no value repeating them. Runner, exact path, existence, mocks, pattern references:
   that is project reality the agent cannot infer cheaply.
 - **Framework-agnostic ticket.** Name the runner as found; never write Jest/Playwright syntax into a
-  ticket. Tier in the ticket, tool in the skill.
+  ticket. The test in the ticket, the tool in the skill.
 - **"Skip" flag** — simple selectors, enum files, index re-exports, trivial getters, already-tested
   functions get flagged, not ticketed.
 - **"Mode" indicator** — testing-changes vs tdd removes ambiguity about expected color.
 - **Mocks identified by the plan agent** — it read the code, it knows the external calls; listing
   them saves discovery.
-- **"Hand Up" makes the no-duplication rule enforceable.** The unit tier states what it proved; the
-  feature tier reads that and stays out. A tower without it produces two suites asserting the same
+- **"Hand Up" makes the no-duplication rule enforceable.** The unit tests state what they proved; the
+  feature tests read that and stay out. A tower without it produces two suites asserting the same
   branches.
 - **Exact file path, not a placeholder.** Conventions vary by project; the plan agent records the
   real one and whether the file is new or appended to.

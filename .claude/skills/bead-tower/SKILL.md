@@ -72,8 +72,8 @@ The same pair, at both altitudes:
 | What it is | a `bypass` ticket — the **Epic start** or the **Feature start** | the epic gate or the feature gate |
 | Where the tier is | **where the loop enters it** | **where the tier finishes** |
 | What the loop does | claims it, closes it on the spot, spawns nothing | claims it by status, spawns `lead`, merges through the forge |
-| What it holds | everything behind it in the tier | nothing — it is the end |
-| What waits on it | the head of the tier's line | the next tier's start gate |
+| What it holds back | the tiers that must finish first — other epics' gates for an Epic start, the feature gates a feature needs for a Feature start | nothing — it is the end |
+| What waits on it | the head of this tier's line | the next tier's start gate |
 
 **The edge between one tier's gate and another tier's start gate is the only thing that serialises tiers.**
 That one edge is what lets a repo hold many of a thing and run only some of them at a time:
@@ -145,10 +145,12 @@ One gate, and under it three tickets:
 ```
 
 The Epic start is this tier's **start gate** and the epic gate is its **gate** — §Every tier has two ends
-owns the pair. Every feature gate blocks the Epic start, so the epic tier cannot enter until every feature
-has merged, and the whole epic waits on one ticket rather than on N edges into the suite.
+owns the pair. The Epic start waits on **other epics' gates and nothing else**: it is the cross-epic
+serialisation point and nothing more.
 
-The review waits on the e2e ticket. **Only the review blocks the epic gate** — nothing else points at it.
+The **e2e suite** is where this epic's own features land — it waits on every feature gate, and on the Epic
+start. The review waits on the e2e ticket. **Only the review blocks the epic gate** — nothing else points at
+it.
 
 ## What a feature is made of
 

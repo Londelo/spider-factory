@@ -22,11 +22,11 @@ The epic is a **gate**, and along with it you create three tickets — in the or
 start**, its end-to-end suite, then its review. `bead-tower` §What an epic is made of owns that shape and
 the edges between those four rows; it is the authority for all of it.
 
-**The Epic start is the epic's front gate.** It carries the `bypass` label, so the loop claims it and closes
-it on the spot and spawns nothing — no worktree, no worker, no commit, no pull request. Its whole job is to
-hold the epic tier back: every feature gate blocks it, and the suite hangs off it rather than off every
-feature directly. It carries no description of substance, because anything real you write into it is a lie
-about work nobody does.
+**The Epic start is the epic's front gate**, and it carries the `bypass` label, so the loop claims it and
+closes it on the spot and spawns nothing — no worktree, no worker, no commit, no pull request. Its whole job
+is **cross-epic**: it waits on other epics' gates and nothing else, which is how one epic must finish before
+another may begin. Your epic's own features land on the **suite**, not on the Epic start. It carries no
+description of substance, because anything real you write into it is a lie about work nobody does.
 
 There is **no merge ticket**. Nothing assembles the epic: each feature branch is merged into the epic
 branch by that feature's own lead agent, and the epic branch is merged into `main` by the epic's lead
@@ -112,13 +112,13 @@ more; the only human act left is closing a gate, and even that has an agent now.
 
 | Ticket | Label | Waits on | Description must carry | Acceptance criteria |
 |---|---|---|---|---|
-| Epic start | `bypass` | every feature gate — `plan-feature` writes those edges, one per feature | one line: a peg holding the epic's features, never worked | closed by the loop the moment it is claimed |
-| e2e suite | `epic-e2e-test` | the Epic start | the journeys that cross features, one success + one failure path per feature; what each journey must **not** re-prove (the feature tier owns that) | every named journey passes on the assembled epic branch |
+| Epic start | `bypass` | **other epics' gates and nothing else** — `plan-feature` writes those edges | one line: a peg holding the epics that must finish first, never worked | closed by the loop the moment it is claimed |
+| e2e suite | `epic-e2e-test` | the Epic start, **and every feature gate of this epic** — `plan-feature` writes those edges, one per feature | the journeys that cross features, one success + one failure path per feature; what each journey must **not** re-prove (the feature tier owns that) | every named journey passes on the assembled epic branch |
 | epic review | `epic-review` | the e2e suite | **the branch it is reviewing** (it is not to be told how that branch came together), what to trace across the whole epic, which suites to run, and the three questions it must answer | findings posted as comments on the PR, each one naming where it lives and how it was found |
 
-Three tickets nobody creates is a tower that builds and never ships: no Epic start means the suite can be
-dispatched before the features have merged, no review ticket means no reviewer is ever dispatched, and no
-e2e ticket means the assembled stack is never proved.
+Three tickets nobody creates is a tower that builds and never ships: no Epic start means another epic can
+begin before this one has merged, no review ticket means no reviewer is ever dispatched, and no e2e ticket
+means the assembled stack is never proved.
 
 ### Label
 
@@ -130,8 +130,9 @@ worker covers the wrong depth of coverage, and nothing it reports will tell you 
 ### Edges you own
 
 One edge is yours, because you are the only one who ever sees both its ends: **the epic's review waits on
-its e2e suite**, and nothing else. The other epic edge — the Epic start waiting on every feature gate — is
-written by `plan-feature`, one edge per feature, because those gates do not exist yet. `bead-tower`
+its e2e suite**, and nothing else. The other epic edges — the suite waiting on every feature gate, and the
+Epic start waiting on any other epic's gate — are written by `plan-feature`, because those gates do not
+exist yet. `bead-tower`
 §What an epic is made of owns which edges exist at all, and §The walk owns what an edge does; `bead-read`
 owns the command and what a reversed one costs.
 

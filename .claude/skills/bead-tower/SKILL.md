@@ -2,7 +2,8 @@
 name: bead-tower
 description: >
   How a beads tower is built and how the loop walks it — the id grammar, the two node types, the
-  blocks-only rule, what an epic and a feature are made of, and the labels that pick a worker.
+  blocks-only rule, what an epic and a feature are made of, the start gate and the gate at both
+  altitudes, what the loop does with each label, and a worked tower with every kind of edge.
 ---
 
 # The tower
@@ -54,39 +55,14 @@ parks it off the frontier instead of the loop spinning on it.
 
 A **gate** is a checkpoint, not work. It carries no label, holds one metadata key, and never appears in
 `bd ready` — the loop claims one by status, guarded by `--if-status open`, and spawns `lead` for it when
-that tier's flag is on. `gate` is a native beads type and a gate is never claimable — it does not appear in
-`bd ready` at all, which is the whole reason a checkpoint cannot be grabbed by a worker.
+that tier's flag is on. `gate` is a native beads type and a gate is never claimable, which is the whole
+reason a checkpoint cannot be grabbed by a worker.
 
 A **task** is work. It carries exactly one dispatching label and no metadata at all.
 
 There is no parenthood. No `parent` field, no `--parent`, no `parent-child` edge, anywhere. Beads refuses a
 `blocks` edge from an ancestor to its own descendant, so parenthood is precisely what made a gate
 unenforceable.
-
-## Every tier has two ends: a start gate and a gate
-
-The same pair, at both altitudes:
-
-| | **The start gate** | **The gate** |
-|---|---|---|
-| What it is | a `bypass` ticket — the **Epic start** or the **Feature start** | the epic gate or the feature gate |
-| Where the tier is | **where the loop enters it** | **where the tier finishes** |
-| What the loop does | claims it, closes it on the spot, spawns nothing | claims it by status, spawns `lead`, merges through the forge |
-| What it holds back | the tiers that must finish first — other epics' gates for an Epic start, the feature gates a feature needs for a Feature start | nothing — it is the end |
-| What waits on it | the head of this tier's line | the next tier's start gate |
-
-**The edge between one tier's gate and another tier's start gate is the only thing that serialises tiers.**
-That one edge is what lets a repo hold many of a thing and run only some of them at a time:
-
-- **Many epics in one repo, one at a time** — epic B's Epic start waits on epic A's gate, so B's whole tier
-  stays off the frontier until A has merged.
-- **Many features in one epic, some at a time** — feature B's Feature start waits on the feature gates it
-  genuinely needs, so the features that need nothing from each other run side by side on their own branches
-  while the rest wait.
-
-The dispatcher honours only the claimed ticket's own edges and never its gate, which is why the peg exists
-at all: a gate cannot hold its own tier back, because nothing the loop claims ever looks at the gate above
-it. The peg is the tier's front door, and the gate is its back door.
 
 ## The labels
 
@@ -129,9 +105,9 @@ Two keys exist.
 No `base` key and no `tier` key. A copy of either is a fact that can disagree with the gate that decides it,
 and nothing compares them.
 
-Everything else is derived from the id: **where the work lands** is the branch of the gate its id names, and
-**what its pull request aims at** is `main` when that owner is the epic gate, otherwise the epic gate's
-`branch`. The loop calls the second one `prTarget` and nothing on a ticket ever says it.
+Everything else is derived from the id, including the pull-request target — `main` when the ticket's owner
+is the epic gate, otherwise the epic gate's `branch`. The loop calls that target `prTarget` and nothing on a
+ticket ever says it.
 
 ## What an epic is made of
 
@@ -144,13 +120,10 @@ One gate, and under it three tickets:
 <repo>-task-<uuid>-0.<m>     epic-review            the review
 ```
 
-The Epic start is this tier's **start gate** and the epic gate is its **gate** — §Every tier has two ends
-owns the pair. The Epic start waits on **other epics' gates and nothing else**: it is the cross-epic
-serialisation point and nothing more.
-
-The **e2e suite** is where this epic's own features land — it waits on every feature gate, and on the Epic
-start. The review waits on the e2e ticket. **Only the review blocks the epic gate** — nothing else points at
-it.
+The Epic start waits on **other epics' gates and nothing else** — it is the cross-epic serialisation point
+and nothing more. The **e2e suite** is where this epic's own features land: it waits on every feature gate,
+and on the Epic start. The review waits on the e2e ticket. **Only the review blocks the epic gate** —
+nothing else points at it.
 
 ## What a feature is made of
 
@@ -166,14 +139,37 @@ One gate, and under it one line:
 <repo>-task-<uuid>-<n>.<m>  feature-review    ┘
 ```
 
-The Feature start is this tier's **start gate** and the feature gate is its **gate** — the same pair as the
-epic, §Every tier has two ends. It is the only ticket in the tower with many blockers, one edge per feature
-gate this one genuinely needs, and the head of the line hangs off it. Every other ticket waits on **exactly
-one** predecessor. The suite is second-to-last, the review last, and **only the review blocks the feature
-gate.**
+The Feature start waits on the feature gates this one genuinely needs, and the head of the line hangs off
+it. Every other ticket waits on **exactly one** predecessor. The suite is second-to-last, the review last,
+and **only the review blocks the feature gate.**
 
 **One linked line, never a fan.** Two ready tickets on one branch is the failure that makes, and the
-`blocks` chain is the only thing preventing it — the loop does not check.
+`blocks` chain is the only thing preventing it.
+
+## Every tier has two ends: a start gate and a gate
+
+The same pair at both altitudes:
+
+| | **The start gate** | **The gate** |
+|---|---|---|
+| What it is | a `bypass` ticket — the **Epic start** or the **Feature start** | the epic gate or the feature gate |
+| Where the tier is | **where the loop enters it** | **where the tier finishes** |
+| What the loop does | claims it, closes it on the spot, spawns nothing | claims it by status, spawns `lead`, merges through the forge |
+| What it holds back | other epics' gates for an Epic start; the feature gates a feature needs for a Feature start | nothing — it is the end |
+| What waits on it | the head of this tier's line | the next tier's start gate |
+
+**The edge between one tier's gate and another tier's start gate is the only thing that serialises tiers.**
+That one edge is what lets a repo hold many of a thing and run only some of them at a time:
+
+- **Many epics in one repo, one at a time** — epic B's Epic start waits on epic A's gate, so B's whole tier
+  stays off the frontier until A has merged.
+- **Many features in one epic, some at a time** — feature B's Feature start waits on the feature gates it
+  genuinely needs, so the features that need nothing from each other run side by side on their own branches
+  while the rest wait.
+
+The dispatcher honours only the claimed ticket's own edges and never its gate, which is why the peg exists
+at all: a gate cannot hold its own tier back, because nothing the loop claims ever looks at the gate above
+it. The peg is the tier's front door, and the gate is its back door.
 
 ## A worked tower
 
@@ -197,8 +193,9 @@ shop-task-a1b2c3-1.5  feature-review
 shop-feature-a1b2c3-2          feature A2 gate     branch feature/payments
 shop-task-a1b2c3-2.1   bypass  Feature start
 shop-task-a1b2c3-2.2  backend-logic
-shop-task-a1b2c3-2.3  feature-test
-shop-task-a1b2c3-2.4  feature-review
+shop-task-a1b2c3-2.3  unit-tests
+shop-task-a1b2c3-2.4  feature-test
+shop-task-a1b2c3-2.5  feature-review
 
 EPIC B — uuid d4e5f6
 ──────────────────────────────────────────────────────────────
@@ -210,8 +207,9 @@ shop-task-d4e5f6-0.3  epic-review
 shop-feature-d4e5f6-1          feature B1 gate     branch feature/points
 shop-task-d4e5f6-1.1   bypass  Feature start
 shop-task-d4e5f6-1.2  backend-logic
-shop-task-d4e5f6-1.3  feature-test
-shop-task-d4e5f6-1.4  feature-review
+shop-task-d4e5f6-1.3  unit-tests
+shop-task-d4e5f6-1.4  feature-test
+shop-task-d4e5f6-1.5  feature-review
 ```
 
 Inside one feature, the line — each waits on the one above:
@@ -237,7 +235,6 @@ FEATURE → EPIC       shop-task-a1b2c3-0.2  waits on  shop-feature-a1b2c3-1
 
 EPIC'S OWN LINE      shop-task-a1b2c3-0.2  waits on  shop-task-a1b2c3-0.1
                      shop-task-a1b2c3-0.3  waits on  shop-task-a1b2c3-0.2
-                     (only the review blocks the gate)
 
 ACROSS EPICS         shop-task-d4e5f6-0.1  waits on  shop-epic-a1b2c3-0
                      (epic A's gate blocks epic B's Epic start —
@@ -282,6 +279,7 @@ the forge, never a local merge.
 - `branch` on a gate only, never copied down a tier.
 - A gate carries no label and no metadata but `branch`.
 - Only the review blocks a gate.
+- A start gate waits on other tiers' **gates**, never on the tickets inside its own tier.
 - Nobody but the Stop hook closes a ticket, and no worker closes its own.
 - A gate is claimed by status, never by `bd ready --claim`.
 

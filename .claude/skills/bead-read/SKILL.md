@@ -1,10 +1,8 @@
 ---
 name: bead-read
 description: >
-  The `bd` read commands and nothing else — how to find the gates, count the epics and features, take one
-  tier, read one ticket, and traverse the tower. Commands only: no architecture, no reasoning.
-  Trigger: "read the ticket", "what is my tier", "how many features", "find the gate above me",
-  "what's in this tower", "bd show", "bd list", "bd dep list", "bd graph".
+  The `bd` read commands — finding gates, counting epics and features, reading one ticket, and
+  traversing the tower.
 ---
 
 # Reading a bead

@@ -1,14 +1,9 @@
 ---
 name: framework-playwright
 description: >
-  Playwright browser-testing framework knowledge: the runner reality check, spec naming and
-  placement, id-first locators and the getByRole fallback, web-first assertions, auto-waiting and
-  the anti-flake rules, page.route API mocking, test.extend fixtures and storageState auth,
-  page-object rule, playwright.config.ts (webServer, projects, retries, trace/video), the run and
-  debug commands, and Trace Viewer triage. Load this BEFORE writing a single browser test — an
-  invented locator or a hand-rolled sleep is the difference between a suite and a flake factory.
-  Trigger: "playwright", "locator", "page.route", "getByRole", "storageState", "playwright.config",
-  "trace viewer", "flaky test", "browser test", "how do I wait for".
+  Playwright framework knowledge — spec naming and placement, locators, web-first assertions,
+  auto-waiting, page.route API mocking, fixtures and storageState auth, playwright.config.ts,
+  the run and debug commands, and Trace Viewer triage.
 ---
 
 # Playwright — the framework

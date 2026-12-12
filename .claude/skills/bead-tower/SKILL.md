@@ -1,13 +1,8 @@
 ---
 name: bead-tower
 description: >
-  How a beads tower is built and how the loop walks it: the id grammar, the two node types, the
-  blocks-only rule, what an epic is made of, what a feature is made of, the labels that pick a worker, the
-  branch and target each ticket inherits, and the tick-by-tick walk. The shape and the rules only — the
-  `bd` commands are in `bead-read` and `bead-create`, and what a ticket's description looks like is the
-  planners' to say.
-  Trigger: "how is the tower built", "what goes in an epic", "what wires this up", "tower architecture",
-  "how does the loop walk this", "what blocks what", "is this tower built right".
+  How a beads tower is built and how the loop walks it — the id grammar, the two node types, the
+  blocks-only rule, what an epic and a feature are made of, and the labels that pick a worker.
 ---
 
 # The tower

@@ -1,7 +1,7 @@
 ---
 name: plan-task
 color: yellow
-description: "Breaks ONE feature into its run of tickets — back-end logic with its micro test immediately behind it, the UI, then the feature's suite and its review. Creates rows and wires nothing: no edges, no numbering, no awareness that other features exist. Spawned by plan-feature with a feature gate id; refuses without one. Triggers: \"break this into tasks\", \"create tasks for\", \"fragment this feature\"."
+description: "Breaks one feature into its run of tickets — back-end logic with its micro test, the UI, then the feature's suite and its review. Creates rows and wires nothing."
 tools: Read, Bash, Grep, Glob, Skill
 skills:
   - bead-tower

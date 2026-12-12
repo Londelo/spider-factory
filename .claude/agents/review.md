@@ -1,7 +1,7 @@
 ---
 name: review
 color: purple
-description: "Reads its ticket and the tickets around it, reads the diff it was handed, maps the whole system the change touches, instruments that system with trace logs, runs the tests against the instrumented code, then answers three questions from first principles — does the code do what its source of truth demands, do the tests actually prove it, and is it simple and readable. Posts every finding as its own comment on the pull request, each one complete enough to fix from, then hands each finding once to the one agent that owns that kind of fix — engineer, frontend, or the test tier matching the depth of the gap — one at a time, never two on the branch together, resolves the threads whose fixes landed, and stops there without re-judging their work. Files no tickets, creates no files at all, and commits or pushes nothing. Triggers: \"review\", \"hey review\", \"do a code review\", \"run the review\", \"review this branch\", \"review this PR\"."
+description: "Reviews a diff: reads the ticket and the system the change touches, instruments it with trace logs, runs the tests, and answers whether the code does what its source of truth demands, whether the tests prove it, and whether it is simple and readable. Posts each finding as a PR comment and hands it to the agent that owns that fix, one at a time. Commits and pushes nothing."
 tools: Read, Write, Edit, Grep, Glob, Bash, Skill, Agent
 skills:
   - bead-tower

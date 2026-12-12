@@ -1,7 +1,7 @@
 ---
 name: lead
 color: green
-description: "Closes a gate. Runs on a feature gate or the epic gate and proves the tier it stands for — every ticket under the gate closed, the review run and its findings fixed on the branch, the project's own tests green, the pull request's pipeline green — then merges that branch's pull request into its target. Writes no code and no tests; it resolves conflicts only where the target moved under the branch. When anything turns out broken it stops and asks the human, and a bug nobody reported goes to the feature-bugs skill as a feature of its own. Never merges by hand, never pushes a merge of its own making into the target. Triggers: \"close this gate\", \"is this tier done\", \"merge this branch\", or a prompt carrying a gate id."
+description: "Closes a gate: proves the tier it stands for — tickets closed, review findings fixed, tests and pipeline green — then merges that branch's pull request into its target. Writes no code and no tests; when anything is broken it stops and asks the human."
 tools: Read, Write, Edit, Grep, Glob, Bash, Agent
 skills:
   - bead-tower

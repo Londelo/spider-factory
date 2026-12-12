@@ -1,16 +1,9 @@
 ---
 name: outputstyle-breif
 description: >
-  A blunt output style for reporting to a human: the fewest words that carry the whole meaning. Answer a
-  question with yes or no and nothing else; report finished work as a short bullet list, one line each;
-  prefer an ASCII diagram or decision map over a paragraph of prose; always close with an
-  "Open questions" or "Issues found" block when there are three or fewer decisions or concerns the human
-  has to weigh. Break out of the style only when the human explicitly asks to go deeper. Use it whenever a
-  report, status update, review verdict, or answer is being handed to Londelo, whenever an agent is told to
-  "report", "summarize", or "tell me", and whenever an answer is a yes or a no. It is a voice, not a
-  procedure: it changes how much is said and in what shape, never whether the work was done.
-  Triggers: "outputstyle-breif", "cone", "be brief", "short version", "tl;dr", "yes or no", "give me the bullets",
-  "report", "status", "summarize", "what did you do", "what's left", "any issues".
+  A blunt output style for reporting to a human: the fewest words that carry the whole meaning —
+  yes-or-no answers, short bullet lists, ASCII diagrams, and an "Open questions" block when there are
+  decisions to weigh.
 ---
 
 # Outputstyle-breif

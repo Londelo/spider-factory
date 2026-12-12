@@ -1,11 +1,8 @@
 ---
 name: standards-coding
 description: >
-  The functional + imperative paradigm used in this project. Use whenever code is changed,
-  new features are built, refactoring or bug fixes are applied. Covers pure functions,
-  immutability, Ramda, pipeP, FCIS pattern, and enforced ESLint rules.
-  Trigger: "coding standards", "FP paradigm", "functional paradigm", "how should I code this",
-  "pure function", "immutability", "Ramda", "pipeP", "FCIS", "composition".
+  The functional + imperative coding paradigm used in this project — pure functions, immutability,
+  Ramda, pipeP, the FCIS pattern, and the enforced ESLint rules.
 ---
 
 # Functional + Imperative Paradigm — Rulebook

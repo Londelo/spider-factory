@@ -1,20 +1,8 @@
 ---
 name: bead-comment
 description: >
-  How to WRITE on a beads (`bd`) ticket without touching its status, its fields, or its claim: the
-  comment. A comment is the only thing a worker may put on its own ticket besides its fields — the result
-  of the work, what remains when the brief outruns you, a gap you found in someone else's tier, a conflict
-  you could not settle, a question the next reader has to answer. Two commands carry the whole surface: `bd comment
-  <id> "text"` writes one, `bd comments <id>` reads them back — the singular `comment` has no list
-  subcommand, and `bd comments list` is not a command at all. Use it whenever an instruction says "put a
-  comment on the ticket", "note what remains", or "report it on the ticket", whenever an agent file tells
-  you to report your result on your ticket, and whenever you are about to stop work with something
-  unfinished, unstated, or unproved. Writing is the only thing this skill
-  does: it never claims, never closes, never edits a field — reading the ticket is `bead-read`, authoring
-  tickets is `bead-create`.
-  Trigger: "comment on the ticket", "put a comment on", "note what remains", "write what remains",
-  "report your result on the ticket", "report it on the ticket", "bd comment", "bd comments",
-  "leave a note for the next worker".
+  Writes and reads comments on a beads (`bd`) ticket with `bd comment` and `bd comments`, without
+  touching the ticket's status, fields, or claim.
 ---
 
 # Commenting on a bead

@@ -1,9 +1,7 @@
 ---
 name: standards-naming
 description: >
-  Naming conventions for functions, variables, files, and GraphQL in the project. Use when naming
-  anything in code — functions, variables, constants, files, enums, log tags.
-  Trigger: "naming", "naming conventions", "how should I name this", "function naming", "variable naming", "file naming", "log tags".
+  The project's naming conventions for functions, variables, files, and GraphQL.
 ---
 
 # Naming Conventions

@@ -1,9 +1,8 @@
 ---
 name: standards-errors
 description: >
-  Error handling standards for the project. Use when writing, reviewing, or debugging error handling,
-  error factories, try-catch blocks, discriminated error types, or shell error handling.
-  Trigger: "error handling", "error factory", "error standards", "how should I handle errors", "catch block", "discriminated errors", "error types".
+  The project's error handling standards — error factories, try-catch blocks, discriminated error
+  types, and shell error handling.
 ---
 
 # Error Handling Standards

@@ -1,22 +1,9 @@
 ---
 name: feature-bugs
 description: >
-  Takes a list of bugs — for one shipped feature or for six of them — and hands it to the `plan-feature` agent
-  as exactly ONE ordinary feature of an existing epic. The hand-off is the skill: it completes the list,
-  dedupes it, orders the fixes into the order the code needs them, packages it so nothing is lost on the trip,
-  and then tells the planner out loud that this is an odd request — a set of bug fixes, which must stay one
-  feature however large the list looks, overriding the normal instinct to decompose an epic and to split a
-  mega-ticket, while still being built with every ordinary feature parameter and every ordinary ticket inside
-  it. Every bug carries its origin — the feature it came out of, that feature's branch, and the tickets under
-  it that built the broken thing — and that origin is copied down into the ticket that fixes it, so the worker
-  can go read what was decided when the thing was first built. This skill mints nothing: plan-feature makes the
-  gate, the peg and the epic edge, and plan-task makes the tasks, the suite and the review. One gate, one
-  branch, one line, one PR, one review, closed like any other feature. There is no bug type and no bug label — a fix is logic work or UI work, and the label names the
-  specialist, never the reason. Use it whenever the request is to plan a round of bug fixes, a hardening pass,
-  a cleanup of reported issues, or "here's a list of bugs" against a live epic.
-  Trigger: "feature bugs", "these bugs need features", "plan the bug fixes", "bug-fix feature",
-  "hardening pass", "file these bugs into the epic", "here's a list of bugs", "cleanup the issues",
-  "regression fixes".
+  Takes a list of bugs and hands it to the `plan-feature` agent as exactly one ordinary feature of an
+  existing epic — completing, deduping, and ordering the list, and carrying each bug's origin into its
+  fix ticket.
 ---
 
 # Feature bugs

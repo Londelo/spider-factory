@@ -1,7 +1,7 @@
 ---
 name: plan-feature
 color: yellow
-description: "Breaks an epic into feature-sized features — complete user-facing flows — each with its own branch, its own PR, a Feature start peg holding its dependencies, and its feature-test and review tickets. Spawned by plan-epic with an epic id; it spawns one task planner per feature, waits, then wires every edge in the tower itself. Never asks a question; no epic id in the prompt is a failure, not a question. Triggers: \"break this into features\", \"create features for\", \"fragment this epic\"."
+description: "Breaks an epic into features — complete user-facing flows — each with its own branch, PR, dependencies, feature-test and review tickets. Spawns one task planner per feature, then wires every edge in the tower."
 tools: Read, Write, Edit, Bash, Grep, Glob, Skill, Agent
 skills:
   - bead-tower

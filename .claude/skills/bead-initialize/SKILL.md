@@ -1,11 +1,7 @@
 ---
 name: bead-initialize
 description: >
-  Initialize beads (bd) for Claude Code in a project repository. Use this skill
-  whenever the user says "initialize beads", "set up beads in this repo",
-  "install beads here", "beads-init", or wants beads issue tracking + Claude Code
-  hooks set up in a project. Triggers on any phrase mentioning beads initialization,
-  beads setup, or beads installation for Claude Code.
+  Initializes beads (`bd`) in a project repository — issue tracking plus Claude Code hooks.
 ---
 
 ## What this skill does

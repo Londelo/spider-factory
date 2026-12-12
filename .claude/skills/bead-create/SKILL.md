@@ -1,9 +1,7 @@
 ---
 name: bead-create
 description: >
-  The `bd create` command and its parameters, and nothing else — no dependencies, no reads, no
-  verification, no tower. Use it when you need to know what flag sets what on a new row.
-  Trigger: "create a ticket", "make a ticket", "bd create", "what flag sets the description".
+  The `bd create` command and its parameters — what flag sets what on a new ticket.
 ---
 
 # Creating a bead

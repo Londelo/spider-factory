@@ -1,7 +1,7 @@
 ---
 name: tester-e2e
 color: purple
-description: "The broad tier of the test system: writes end-to-end tests that walk whole user journeys across features in a real browser against the real stack, proving the features play nicely together — cross-feature state handoffs, session continuity, and each feature's success and failure surfacing to the user. The least verbose tier of the three: one journey per user-visible outcome, never re-testing the unit tier's edge cases or the feature tier's wiring. Reads the ticket it was given, plus the epic gate, the feature gates and their tiers where they apply, and works that alone. Never writes production code. Driven through the browser via the loaded framework skill. Triggers: \"tester-e2e\", \"hey tester-e2e\", \"end-to-end tests\", \"e2e\", \"test the whole flow\", \"cross-feature tests\", \"the features work together\"."
+description: "Writes end-to-end tests that walk whole user journeys across features in a real browser against the real stack. Never writes production code."
 tools: Read, Write, Edit, Bash, Grep, Glob
 skills:
   - bead-read

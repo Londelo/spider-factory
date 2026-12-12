@@ -1,14 +1,8 @@
 ---
 name: framework-jest
 description: >
-  Jest (and its Vitest twin) framework knowledge: the runner reality check, spec file naming and
-  placement, describe/it/expect anatomy, it.each parameterization, jest.fn/vi.mock mocking,
-  rejects.toThrow error assertions, call-order assertions, timers and randomness, fixtures and
-  factories, and the exact run commands. Load this BEFORE writing a single test line — the syntax
-  you invent from memory is usually the other runner's syntax, and a suite that imports the wrong
-  runner fails for a reason that has nothing to do with the code under test.
-  Trigger: "jest", "vitest", "unit test syntax", "how do I mock", "it.each", "rejects.toThrow",
-  "test runner", "jest.fn", "vi.mock", "fake timers", "test file naming".
+  Jest (and Vitest) framework knowledge — spec naming and placement, describe/it/expect, it.each,
+  mocking, error assertions, call-order assertions, timers, fixtures, and the run commands.
 ---
 
 # Jest — the framework

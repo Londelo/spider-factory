@@ -1,9 +1,8 @@
 ---
 name: standards-file-organization
 description: >
-  File and directory organization standards for the project. Use when creating files, organizing code,
-  deciding folder structure, naming files, or refactoring directory layouts.
-  Trigger: "file organization", "folder structure", "vertical slices", "directory layout", "how should I organize this", "where does this go", "index.ts", "Dunghill Anti-Pattern".
+  The project's file and directory organization standards — folder structure, vertical slices, and
+  directory layout.
 ---
 
 # File Organization Standards

@@ -1,8 +1,7 @@
 ---
 name: bead-never-close
 description: >
-  Never run `bd close`. Something else closes your ticket. Just do your work as instructed.
-  Trigger: "bd close", "close the ticket", "close my ticket", "I am done", "mark it done".
+  The rule that a worker never runs `bd close` — something else closes its ticket.
 ---
 
 # Never close your own ticket

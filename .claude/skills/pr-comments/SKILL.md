@@ -1,12 +1,8 @@
 ---
 name: pr-comments
 description: >
-  How to post one finding as one comment on a pull request or merge request — GitHub through `gh`, GitLab
-  through `glab`. Picking the forge from the remote, proving the PR exists, shaping the comment, pinning it
-  to the line it belongs to. Load this BEFORE posting a single comment — the flag you invent from memory is
-  usually the other forge's, and a comment posted on the wrong PR is worse than no comment.
-  Trigger: "comment on the PR", "comment on the MR", "leave a review comment", "post this to the pull
-  request", "inline comment", "gh pr comment", "glab mr note".
+  How to post one finding as one comment on a pull request or merge request — GitHub through `gh`,
+  GitLab through `glab`, pinned to the line it belongs to.
 ---
 
 # PR Comments

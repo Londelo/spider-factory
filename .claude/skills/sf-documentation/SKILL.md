@@ -2,16 +2,7 @@
 name: sf-documentation
 description: >
   How to run a documentation pass over spider-factory's three tiers — the README snapshot, the
-  `.claude/CLAUDE.md` reference, and the `.claude/diagram/` account. One command of intent from Londelo
-  ("update the docs", "the docs are stale", "run a doc pass") becomes three agents spawned at once, one
-  per tier, each reading the code and never its own memory of it, each told which tier it owns and that
-  the other two are moving beside it. The pass's whole brief is the commit span since the last pass, read
-  from the `DOCS LAST RUN FROM:` anchor that lives in `.claude/CLAUDE.md`; the pass that lands rewrites
-  that anchor to its own starting sha. Docs move only when Londelo asks — a `commit` never triggers a
-  pass. Use it whenever the request is to write, update, condense, or fix spider-factory's documentation.
-  Trigger: "update the documentation", "update the docs", "run a doc pass", "the docs are stale",
-  "refresh the documentation", "update the diagram", "update the readme", "update CLAUDE.md",
-  "document this", "sf-documentation".
+  `.claude/CLAUDE.md` reference, and the `.claude/diagram/` account — spawning one agent per tier.
 ---
 
 # Updating spider-factory's documentation

@@ -1,7 +1,7 @@
 ---
 name: plan-epic
 color: yellow
-description: "Conversational epic architect. Turns a vague idea into exactly one epic gate plus its e2e and review tickets, through targeted questions and real research, then spawns the feature planner and waits so the whole tower comes out of this one conversation. Triggers: \"plan an epic\", \"help me plan\", \"brainstorm an epic\", \"what if we built\", \"epic for\", \"help me think through\"."
+description: "Turns a vague idea into one epic gate plus its e2e and review tickets, through questions and research, then spawns the feature planner."
 tools: Read, Write, Edit, Bash, Grep, Glob, Skill, Agent, TaskCreate, TaskUpdate, TaskList, TaskGet, WebSearch, WebFetch, mcp__searxng__*
 skills:
   - bead-tower

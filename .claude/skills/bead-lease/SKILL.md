@@ -1,9 +1,7 @@
 ---
 name: bead-lease
 description: >
-  Run `bd heartbeat <ticket>` every few minutes while you work, or your claim lapses and someone else
-  takes the ticket.
-  Trigger: "heartbeat", "bd heartbeat", "hold the ticket", "keep the lease".
+  Runs `bd heartbeat <ticket>` every few minutes while you work to hold the ticket's claim.
 ---
 
 # Hold your ticket

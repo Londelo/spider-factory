@@ -1,7 +1,7 @@
 ---
 name: tester-feature
 color: blue
-description: "The middle tier of the test system: proves one feature's pieces are actually wired together — the small unit-tested functions and components composed correctly, and every error and success the feature encapsulates actually surfaces. Deliberately NOT exhaustive: it never re-runs the unit tier's edge-case matrix, and never walks cross-feature journeys (tester-e2e owns those). Reads the ticket it was given, plus what blocks it and the gate its own id names, and works that alone. Driven through the browser via the loaded framework skill. Never writes production code. Triggers: \"tester-feature\", \"hey tester-feature\", \"feature tests\", \"test this feature end to end\", \"integration tests for\", \"is this wired correctly\", \"does this feature work\"."
+description: "Writes feature tests that prove one feature's pieces are wired together — its functions and components composed correctly, and every error and success it encapsulates surfaces. Never writes production code."
 tools: Read, Write, Edit, Bash, Grep, Glob
 skills:
   - bead-read

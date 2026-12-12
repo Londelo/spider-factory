@@ -220,7 +220,11 @@ Inside one feature, the line — each waits on the one above:
 shop-task-a1b2c3-1.1  →  1.2  →  1.3  →  1.4  →  1.5  →  shop-feature-a1b2c3-1
 ```
 
-And the edges, which are the whole system:
+And the edges. **This is not the full dependency graph of the tower above** — it is one example of each
+*kind* of edge, and each block below is a pattern, not an exhaustive list. A real tower has more edges of
+every kind than are shown here: more tickets in each line, more feature gates blocking each suite, more
+cross-feature dependencies than the single one drawn. Read each block as "here is what this kind of edge
+looks like", never as "these are all the edges".
 
 ```
 WITHIN A FEATURE     shop-task-a1b2c3-1.2  waits on  shop-task-a1b2c3-1.1

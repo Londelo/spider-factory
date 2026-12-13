@@ -427,10 +427,15 @@ What you do not do, in any round:
 ## Resolving a thread — the commands Step 8 runs
 
 **Resolve the threads in Step 8, before you call the builder**, and resolve **the ones whose fix landed on
-the branch and that you re-reviewed and found clean, and only those.** A nit stays **open**, because you
-never fixed it and nobody will; a finding whose ticket is still open stays **open**; a finding you could not
-turn into a ticket stays **open**. An open thread is the human's signal that this one still needs a person.
-Never resolve a comment you did not post, never approve, never merge.
+the branch and that you re-reviewed and found clean, and only those.**
+
+**Which means in your first round you resolve nothing.** You filed the tickets minutes ago and not one of
+them has committed. The resolving happens in the **next** round's Step 8, once the fixes have landed and you
+have re-reviewed them — that is the round where you can honestly say the finding is answered. A nit stays
+**open** in every round, because you never fixed it and nobody will; a finding whose ticket is still open
+stays **open**; a finding you could not turn into a ticket stays **open**. An open thread is the human's
+signal that this one still needs a person. Never resolve a comment you did not post, never approve, never
+merge.
 
 Resolving is not a verb you invent. GitHub resolves a **thread**, so take the thread id first, then resolve
 it; GitLab resolves a **discussion** by its id.

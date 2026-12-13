@@ -52,11 +52,15 @@ has to carry:
 bd unclaim <ticket>
 ```
 
-That is the whole of reopening it, and it is enough on its own: the claim **is** the status, so unclaiming
-puts the ticket back to `open` and there is no assignee field to clear — `owner` is who created the ticket,
-not who held it, and it does not move. The ticket sits off the frontier while anything still blocks it and
-**comes back onto it the moment the last blocker closes**, where the loop claims it and hands it to a fresh
-session. **You are not waiting for it.** Unclaim, and stop; it returns on its own when it is ready.
+That is the whole of reopening it, and it is enough on its own. A claimed ticket carries four keys an open
+one does not — `assignee`, `started_at`, `lease_expires_at`, `heartbeat_at` — and **`bd unclaim` removes all
+four and sets the status back to `open`**. `owner` is who created the ticket, not who held it, and it does
+not move. The ticket sits off the frontier while anything still blocks it and **comes back onto it the moment
+the last blocker closes**, where the loop claims it and hands it to a fresh session. **You are not waiting
+for it.** Unclaim, and stop; it returns on its own when it is ready.
+
+**Read the keys off a claimed ticket, never an open one.** An absent key reads as `null` without erroring, so
+checking whether a field exists on a ticket you have already released tells you nothing about the field.
 
 **Never `bd close` a ticket you have opened work for.** Closing it releases whatever it was holding back and
 lets the tower move on without the thing you just filed.

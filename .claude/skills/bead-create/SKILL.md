@@ -1,7 +1,8 @@
 ---
 name: bead-create
 description: >
-  The `bd create` command and its parameters — what flag sets what on a new ticket.
+  Writing to beads — `bd create` and its parameters, the `blocks` edge that orders a tower, and the label
+  that holds a ticket back.
 ---
 
 # Creating a bead
@@ -71,3 +72,46 @@ Bulk and scripting: `-f <file.md>` creates many issues from one markdown file, o
 issue; `--dry-run` shows what would be created and writes nothing; `--json` gives machine-readable output;
 `--validate` refuses when the description lacks the sections its type requires (`-t task` demands
 `## Acceptance Criteria` **in the description**).
+
+## The edge that orders a tower
+
+`blocks` is the only edge a tower is built from — `bead-tower` owns which edges exist, this owns the command.
+**The first argument is the blocked ticket and the second is the blocker.**
+
+```bash
+bd dep add <blocked> <blocker>          # <blocker> must close before <blocked> may run
+```
+
+The whole graph in one call, for wiring a tower that already exists — newline-delimited JSON on stdin, one
+`{"from","to"}` object per edge, same argument order:
+
+```bash
+printf '%s\n' \
+  '{"from":"shop-task-a1b2c3-1.2","to":"shop-task-a1b2c3-1.1"}' \
+  '{"from":"shop-feature-a1b2c3-1","to":"shop-task-a1b2c3-1.5"}' \
+  | bd dep add --file -
+```
+
+It reports `✓ Added N dependencies` and **proves nothing** — `bead-read` §Edges owns reading one back, in
+both directions, because a reversed edge reads as an edge that exists.
+
+Writing an edge that closes a loop is refused outright: `Error: adding dependency would create a cycle`.
+That is the graph telling you the same pair is already wired the other way.
+
+## The label that holds a ticket back
+
+`unwired` keeps a ticket off the frontier while the tower is still being built — `bead-tower` §The labels
+owns what the loop does with it. It goes on at create with every other label, comma-separated:
+
+```bash
+bd create "<title>" --id "$ID" -t task -l backend-logic,unwired --silent
+```
+
+It comes off one ticket at a time, and **`bd update` takes no `--silent`**:
+
+```bash
+bd update <id> --remove-label unwired
+```
+
+`--add-label` and `--set-labels` sit beside it. `--set-labels` replaces every label on the row, so on a
+ticket carrying a dispatching label it is a way to delete the worker — reach for `--remove-label` instead.

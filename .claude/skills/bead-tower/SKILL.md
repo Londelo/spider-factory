@@ -53,12 +53,15 @@ parks it off the frontier instead of the loop spinning on it.
 
 `gate` and `task`. That is the whole set.
 
-A **gate** is a checkpoint, not work. It carries no label, holds one metadata key, and never appears in
-`bd ready` — the loop claims one by status, guarded by `--if-status open`, and spawns `lead` for it when
-that gate's flag is on. `gate` is a native beads type and a gate is never claimable, which is the whole
-reason a checkpoint cannot be grabbed by a worker.
+A **gate** is a checkpoint, not work. It carries no *dispatching* label, holds one metadata key, and never
+appears in `bd ready` — the loop claims one by status, guarded by `--if-status open`, and spawns `lead` for
+it when that gate's flag is on. `gate` is a native beads type and a gate is never claimable, which is the
+whole reason a checkpoint cannot be grabbed by a worker.
 
 A **task** is work. It carries exactly one dispatching label and no metadata at all.
+
+Neither type carries a dispatching label it did not earn, and both may carry `unwired` — §The labels owns
+that one, and it is the only label a gate ever wears.
 
 There is no parenthood. No `parent` field, no `--parent`, no `parent-child` edge, anywhere. Beads refuses a
 `blocks` edge from an ancestor to its own descendant, so parenthood is precisely what made a gate
@@ -81,13 +84,21 @@ label:
 | `feature-review` | spawn `review` in the branch's worktree |
 | `epic-review` | spawn `review` in the branch's worktree |
 | `bypass` | **spawn nothing** — close the ticket on the spot, log `reason=bypassed`, no worktree, no commit, no pull request |
+| `unwired` | **never reach it at all** — the loop excludes it from the frontier, so the ticket is invisible until `plan-dependencies` strips it |
 
 The second column is the one to read when a label misbehaves, and it is why the set can grow: a new label
 is a new behaviour, not necessarily a new agent.
 
 **Exactly one** of a ticket's labels must be a key of the `AGENT` map. Zero or two leaves it claimed and
-logged `reason=label-ambiguous` — work that silently never happens. `bypass` is deliberately not in that
-map, and `lead` is the one agent no label reaches: a gate carries no label at all.
+logged `reason=label-ambiguous` — work that silently never happens. `bypass` and `unwired` are deliberately
+not in that map, so a ticket may carry either beside its dispatching label without making it ambiguous.
+`lead` is the one agent no label reaches: a gate carries no dispatching label at all.
+
+`unwired` is the hold a tower is built under. Every planner stamps it on every row it mints, gate included,
+and the loop is told to exclude it at the query — on the task side and on the gate side, because a gate with
+no edges yet is *ready* the moment it exists. `plan-dependencies` writes the edges and strips it last, so
+nothing enters the frontier until the whole graph is in order. A ticket still wearing it is a ticket nobody
+can see, which is why the builder releases per-ticket and names every one it could not wire.
 
 Three names that are never interchangeable: a **label** is a string on the row and the one that dispatches;
 a **category** is a display hint that picks which brief under `.claude/shared/plan-tasks/` a ticket is
@@ -277,7 +288,8 @@ the forge, never a local merge.
 - One linked line per feature. The loop does not check.
 - Exactly one dispatching label. Zero or two parks the ticket.
 - `branch` on a gate only, never copied down to its tickets.
-- A gate carries no label and no metadata but `branch`.
+- A gate carries no dispatching label and no metadata but `branch`.
+- Nothing reaches the frontier while it wears `unwired`, and only `plan-dependencies` strips it.
 - Only the review blocks a gate.
 - A start gate waits on other gates, never on the tickets under its own.
 - Nobody but the Stop hook closes a ticket, and no worker closes its own.

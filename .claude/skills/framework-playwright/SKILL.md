@@ -9,10 +9,10 @@ description: >
 # Playwright — the framework
 
 This skill is the **tool**. It says how to write a Playwright test. It never says *what* to test or
-*how much* — that belongs to the test tier. The tier decides whether a test exists; this skill decides
+*how much* — that belongs to the ticket. The ticket decides whether a test exists; this skill decides
 only how it is spelled.
 
-Both browser tiers load this same skill. What differs between them is scope, not syntax.
+Both browser tests load this same skill. What differs between them is scope, not syntax.
 
 ## Step 0 — Confirm the runner before writing anything
 
@@ -28,7 +28,7 @@ import { test, expect } from '@playwright/test'
 
 ## File naming and placement
 
-- Extension: `.playwright.spec.ts` — never plain `.spec.ts` (that is the unit tier's namespace).
+- Extension: `.playwright.spec.ts` — never plain `.spec.ts` (that is unit tests' namespace).
 - **Single entry point** (one page or component owns the flow) → co-locate at that entry point:
 
 ```
@@ -42,7 +42,7 @@ src/components/header.tsx  → src/components/header.playwright.spec.ts
 e2e/login-then-dashboard.playwright.spec.ts
 ```
 
-Which of the two applies is the tier's decision, and the ticket says so in `**Scope:**`. Shared
+Which of the two applies is a scope decision, and the ticket says so in `**Scope:**`. Shared
 fixtures live in `e2e/fixtures/`; page objects, when earned, in `e2e/pages/`.
 
 ## Locators — id first, always

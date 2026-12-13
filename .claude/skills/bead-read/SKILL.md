@@ -45,7 +45,7 @@ Every gate, with its status:
 bd list --include-gates --type gate --limit 0 --json | jq -r '.[] | "\(.id)  \(.status)"'
 ```
 
-## One tier
+## One gate
 
 Every ticket whose id names a gate — the prefix, in one filter over the same listing:
 
@@ -108,8 +108,8 @@ bd graph --all --open       # the whole open tower
 ```
 
 **`bd graph` is not tower-scoped.** It walks the connected component, so in a database holding more than one
-tower it returns every uuid that touches — 169 issues across two uuids on one real database, where the tier
-you asked about was five. Use it to see how towers connect; use the id listing to answer "what is in this
+tower it returns every uuid that touches — 169 issues across two uuids on one real database, where the gate
+you asked about held five. Use it to see how towers connect; use the id listing to answer "what is in this
 tower".
 
 ## The traps, all silent

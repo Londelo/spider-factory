@@ -22,7 +22,7 @@ Five things belong on a ticket as a comment, and nothing else belongs there:
 - **Your own result** — what you did and what proved it: the files, the command you ran, what it answered.
   The diff shows the change; it does not show that you proved it.
 - **What remains** — the brief outran you: name exactly what is not done, and where you stopped.
-- **A gap in a tier that is not yours** — a hole you found while working, which is another ticket's job.
+- **A gap that is not yours** — a hole you found while working, which is another ticket's job.
   Report it; never patch it, never file a ticket for it.
 - **Something you could not settle** — an unresolved conflict, a red suite you did not cause, a decision
   you took on an assumption.
@@ -52,7 +52,7 @@ is noise that buries the first.
 
 ## How to write one
 
-- **One comment per thing.** What remains is one comment; a gap in another tier is another. A single
+- **One comment per thing.** What remains is one comment; a gap that is not yours is another. A single
   wall of text separates nothing from a report nobody reads.
 - **Say where it lives.** A file, a function, a branch, a journey, a seam — "the validation is missing"
   is a riddle, "the validator at `src/x.ts` has no empty-input branch" is a report.
@@ -69,7 +69,7 @@ is noise that buries the first.
 |---|---|
 | Says what you did, what remains, what you found, what you could not settle | Close, claim, unclaim, or change a status — that is `bd close`, `bd ready --claim`, and the loop's business |
 | Carries your result and what remains past the end of your session | Replace your final message, which is the live report to whoever is watching right now |
-| Reports a gap in another tier | File the ticket that gap needs — the tower's shape is the plan agents' business |
+| Reports a gap that is not yours | File the ticket that gap needs — the tower's shape is the plan agents' business |
 | Records a decision and its assumption | Edit the description or the acceptance criteria — those are the plan's words, not yours |
 
 Reading the ticket — its description, what blocks it, the gate above it — is `bead-read`. Creating tickets

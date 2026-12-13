@@ -19,7 +19,7 @@ flags and keep the same per-session record the Stop hook reads.
 
 - **Functional core, imperative shell.** The `standards-coding` skill is the authority and every worker that
   writes code loads it; nothing is reproduced here.
-- **Testing is a ticket, not an afterthought.** Three tiers, each its own ticket at its own depth:
+- **Testing is a ticket, not an afterthought.** Three tests, each its own ticket at its own depth:
   `unit-tests` (one function alone), `feature-test` (one feature's pieces wired), `epic-e2e-test` (journeys
   across features on the real stack).
 - **The front end is abstracted out of the business logic.** `frontend` writes no business logic; `engineer`
@@ -44,8 +44,8 @@ the one dispatching label on the ticket picks the worker, and the ticket's own i
 it lands on and whose target its PR asks for. Nothing else decides what runs next.
 
 **Gates are checkpoints, not work.** They never appear in `bd ready`, and only a human closes one — until
-`SF_AGENT_FEATURE_GATES` / `SF_AGENT_EPIC_GATES` hands that tier to the `lead` agent, which proves the tier and
-merges its PR.
+`SF_AGENT_FEATURE_GATES` / `SF_AGENT_EPIC_GATES` hands that gate to the `lead` agent, which proves the gate's
+tickets and merges its PR.
 
 ## Quick start
 

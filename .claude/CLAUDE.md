@@ -3,22 +3,22 @@
 Spider Factory is an SDL toolkit for building web applications with Claude Code, driven by Beads (`bd`).
 You plan a tower of tickets top-down with three plan agents, then `sf loop` turns that tower into background
 workers: each ready ticket is claimed, worked on the branch its own id names, committed, pushed, opened as a
-pull request, and closed. The only hands on the code are workers in their own worktrees; a person plans a tier
-and closes a gate. Agents and skills are ordinary files under `.claude/agents/` and `.claude/skills/`, each
+pull request, and closed. The only hands on the code are workers in their own worktrees; a person plans one
+level and closes a gate. Agents and skills are ordinary files under `.claude/agents/` and `.claude/skills/`, each
 spawned by its bare name. Locked to Claude Code and locked to Beads — decisions, not preferences.
 
 ### The flow, end to end
 
 The causal chain. Everything else here is a detail of one of these stages, and the code owns the detail.
 
-**Plan, top-down — three foreground agents, one tier each.** `sf plan:epic <idea>` mints the one epic gate
+**Plan, top-down — three foreground agents, one level each.** `sf plan:epic <idea>` mints the one epic gate
 plus its e2e suite and its review. `sf plan:feature <epic-id>` mints one feature gate per complete user-facing
 flow, each with its own `branch`, plus that feature's suite and review, and writes the edge that holds the
-epic tier off the frontier until every feature has merged. `sf plan:task <feature-id>` mints that feature's
+epic gate off the frontier until every feature has merged. `sf plan:task <feature-id>` mints that feature's
 worker tasks — logic, its micro test immediately behind it, then the UI — in one linked chain. Every id comes
 from `CLI/src/create-beads/`, never from an eye, and the one uuid minted at the epic binds the whole tower.
 
-**Run — `sf loop`, one tick at a time.** A ready gate whose tier flag is on goes to `lead`. Otherwise
+**Run — `sf loop`, one tick at a time.** A ready gate whose level flag is on goes to `lead`. Otherwise
 `bd ready --claim --json` takes the next ticket; its **exactly one** dispatching label picks the worker out of
 the `AGENT` map, its id resolves the `branch` the work lands on and the `prTarget` the PR aims at, a worktree
 is built or reused for that branch, and `spawnBackgroundAgent` starts the session inside it — **with no
@@ -35,7 +35,7 @@ pushes, finds or opens the branch's PR, writes `pr`, and closes the task. `block
 unreadable verdict leave the ticket claimed with nothing pushed.
 
 **A gate is a checkpoint, not work.** `bd ready` never shows one, and by default only a human closes one. With
-its tier flag on the loop claims the gate itself and spawns `lead`, which proves the tier — its tickets closed,
+its level flag on the loop claims the gate itself and spawns `lead`, which proves the gate — its tickets closed,
 its review fixed, its tests and pipeline green — and merges that branch's PR **through the forge**, never a
 local `git merge`.
 
@@ -43,7 +43,7 @@ local `git merge`.
 
 Every node is a real beads issue; the only two types are `gate` and `task`. **The tower is `blocks` edges and
 nothing else** — no `parent-child`, no `--parent`: beads refuses a `blocks` edge from an ancestor to its own
-descendant, so parenthood is precisely what made a gate unenforceable. What a tier *is* = the tickets that
+descendant, so parenthood is precisely what made a gate unenforceable. A level *is* the tickets that
 block its gate. Nothing walks a graph at run time — the id says everything.
 
 **The three names — never interchangeable**
@@ -55,11 +55,11 @@ block its gate. Nothing walks a graph at run time — the id says everything.
 | **agent** | a real file in `.claude/agents/`, spawned by that bare name | `engineer`, `frontend`, `tester-unit`, `tester-feature`, `tester-e2e`, `review`, `lead` |
 
 The binding lives only in the `AGENT` map in `CLI/src/beads-loop/index.sh`; nothing derives an agent name from
-a label. The three test labels are three **tiers**, and there the three names collapse to one string while the
-agent carries its own name: `unit-tests` → `tester-unit` (one function alone), `feature-test` →
-`tester-feature` (one feature's pieces wired), `epic-e2e-test` → `tester-e2e` (journeys across features on the
-real stack). A tier is named for the **test**, never the tester and never the framework — a tier owns *what to
-cover and how deep*, a `framework-*` skill owns *the tool*. That is why no ticket description carries framework
+a label. The three test labels are three **depths of testing**, and there the label and the test name collapse
+to one string while the agent carries its own name: `unit-tests` → `tester-unit` (one function alone),
+`feature-test` → `tester-feature` (one feature's pieces wired), `epic-e2e-test` → `tester-e2e` (journeys
+across features on the real stack). Each is named for the **test**, never the tester and never the framework —
+each owns *what to cover and how deep*, a `framework-*` skill owns *the tool*. That is why no ticket description carries framework
 syntax, and why a mis-labelled ticket silently gets the wrong depth.
 
 **The id grammar is the whole git world.** `<repo>-<kind>-<uuid>-<hierarchy>`, as in `foobar-task-a7f3c9-5.3`.
@@ -68,8 +68,8 @@ whole tower; the hierarchy is `0` for the epic gate, `1 2 3` for its features, `
 `.1` that gate's suite, `.2` its review, the worker chain from `.3`. Swap the kind word and cut at the last dot
 and you hold the gate whose `branch` the work lands on; the epic gate's `branch` is the **`prTarget`**. Two
 metadata keys exist: **`branch`**, on a gate only, and **`pr`**, written by the loop or the hook, never by a
-plan agent. No `base` key, no `tier` key — a copy of either is a fact that can disagree with the gate that
-decides it. The worktree belongs to the *branch*, not the ticket. An id that reaches no gate is refused, logged
+plan agent. No `base` key, no key naming the level — a copy of either is a fact that can disagree with the
+gate that decides it. The worktree belongs to the *branch*, not the ticket. An id that reaches no gate is refused, logged
 `reason=no-epic-gate`, and left claimed on purpose — which is why every id comes out of `CLI/src/create-beads/`
 with an explicit `--id`, never from an eye.
 
@@ -92,7 +92,7 @@ beats the file.
 | `SF_ALLOWED_LABELS` | `*` | which dispatching labels this loop may claim; a comma list narrows it |
 | `SF_LOG_ROOT` | `~/.spider-factory/logs` | one directory per run under here |
 | `SF_AGENT_COMMAND` | `claude` | the command that runs an agent — the spawn, the worker count, the planners |
-| `SF_AGENT_FEATURE_GATES` / `SF_AGENT_EPIC_GATES` | 0 | hand that tier's gate to `lead` instead of a human; one flag per tier, because they are different amounts of trust |
+| `SF_AGENT_FEATURE_GATES` / `SF_AGENT_EPIC_GATES` | 0 | hand that level's gate to `lead` instead of a human; one flag per level, because they are different amounts of trust |
 
 `SF_AGENT_LAUNCH_COMMAND` is derived and cannot be set: `SF_AGENT_COMMAND` plus `--add-dir <factory root>`,
 which is the only reason the agent files and the skills are discoverable at all when the session's cwd is a
@@ -122,11 +122,11 @@ worktree or a tower.
 
 ### Documentation
 
-Three tiers — `README.md` the snapshot, this file the reference, `.claude/diagram/` the account — and the
-whole procedure for keeping them true lives in the **`sf-documentation` skill**: what each tier owns, how
+Three docs — `README.md` the snapshot, this file the reference, `.claude/diagram/` the account — and the
+whole procedure for keeping them true lives in the **`sf-documentation` skill**: what each doc owns, how
 deep each goes, the three agents spawned at once, and the rule that docs move only when Londelo asks. Load
-that skill before writing a line of documentation. **The code is the only source of truth** — when a tier
-disagrees with it, that tier is wrong.
+that skill before writing a line of documentation. **The code is the only source of truth** — when a doc
+disagrees with it, that doc is wrong.
 
 The one fact that stays here, because the skill reads it from nowhere else — the commit the last pass ran
 from, which is that pass's whole brief and the next pass's starting point:
@@ -177,7 +177,7 @@ One line each. These are memories, so the next agent does not rediscover them.
 - The beads syntax lives in exactly one place per concern — `bead-read` the reads, `bead-create` the rows and
   edges, `bead-comment` the writing on a ticket, `bead-lease` the lease, `bead-never-close` the finish. An
   agent file that repeats a command out of one of them is the copy that goes stale: `bead-read` was sending
-  agents to read a tier off the gate's blockers long after only the review blocked a gate.
+  agents to read a level off the gate's blockers long after only the review blocked a gate.
 - `gate` and `failed-agent` are per-database custom settings; `bead-initialize` registers both, and an older
   tower needs the two `bd config set` lines run in it.
 - The worker's tower is a **literal in its prompt**, and `bd where` is what proves it; when `bd` answers a
@@ -211,8 +211,8 @@ One line each. These are memories, so the next agent does not rediscover them.
 - **Never work two tickets on one branch at a time.** The `blocks` chain is the only thing preventing it, and
   the loop does not check. Keep one feature's tasks in a single linked line.
 - **Nobody but the Stop hook closes a task, and no worker closes its own** — a ticket already closed makes the
-  hook exit before it commits, so the work never lands. Only a human closes a gate, unless its tier's flag is
-  on.
+  hook exit before it commits, so the work never lands. Only a human closes a gate, unless its level's flag
+  is on.
 - **A worker agent that does not register its own `hooks:` block is a worker that never finishes** — it
   commits nothing, pushes nothing, opens no PR, and leaves its ticket claimed, silently.
 - **`review` hands each finding to one fixer, one at a time, never two on the branch together.** They share

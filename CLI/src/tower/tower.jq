@@ -91,13 +91,13 @@ def shapeOf($edges):
             ready: false, title: "no row carries this uuid at hierarchy 0" }) as $epic
     | ($tower | map(select(.kind == "feature")) | sort_by(.expected)) as $features
     | ($tower | map(select(.kind == "task"))) as $tasks
-    | ($tasks | map(select(.head == 0)) | sort_by(.expected)) as $epicTier
+    | ($tasks | map(select(.head == 0)) | sort_by(.expected)) as $epicTasks
     | ($tasks | map(select(.head != 0 and (.head as $h | ($features | map(.head) | index($h)) == null)))) as $orphans
     | ( [ $features[] | . as $f
           | { row: $f,
               tasks: ($tasks | map(select(.head == $f.head)) | sort_by(.expected)),
               parent: null } ]
-        + [ $epicTier[] | { row: ., tasks: [], parent: null } ]
+        + [ $epicTasks[] | { row: ., tasks: [], parent: null } ]
         + [ $orphans[]  | { row: ., tasks: [], parent: null } ]
       ) as $nodes
     | ($nodes | map(.row.id)) as $nodeIds

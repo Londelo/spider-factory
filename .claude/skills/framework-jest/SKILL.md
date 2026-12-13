@@ -8,8 +8,8 @@ description: >
 # Jest — the framework
 
 This skill is the **tool**. It says how to write a Jest test. It never says *what* to test or *how
-much* to test — that is the tier's job, and this is the **micro** tier's tool. The composition and broad
-tiers load `framework-playwright`, not this one. When the tier and the tool disagree, the tier decides
+much* to test — that is the ticket's job, and this is the tool for **unit tests**. The feature and e2e
+tests load `framework-playwright`, not this one. When the ticket and the tool disagree, the ticket decides
 whether the test exists at all; this skill decides only how it is spelled.
 
 ## Step 0 — Confirm the runner before writing anything
@@ -143,7 +143,7 @@ jest.spyOn(Math, 'random').mockReturnValue(0.42);
 ```
 
 Reset in `afterEach`. Never `setTimeout`/`sleep` to "wait for" something in a unit test — if
-something needs waiting for at this tier, it is not a unit test.
+something needs waiting for, it is not a unit test.
 
 ## Fixtures and factories
 

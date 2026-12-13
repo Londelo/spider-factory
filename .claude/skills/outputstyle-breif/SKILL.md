@@ -19,7 +19,7 @@ Yes. No. One number. One name. If one word settles it, one word is the entire re
 
 ```
 Q: Did the tests pass?
-A: No. 3 of 14 failed, all in the billing tier.
+A: No. 3 of 14 failed, all in the billing layer.
 ```
 
 Never restate the question. Never open with "Great question", "I'll go ahead and", or a summary of what

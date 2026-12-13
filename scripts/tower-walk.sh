@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # tower-walk — the dependency model of .claude/CLAUDE.md §Tower and §Branches, proved by hand
 # against a throwaway beads DB: the tower is `blocks` edges and nothing else — no `--parent`, no
-# `parent-child` edge anywhere. A gate's tier is the set of tickets that block it, so every ticket
-# of a tier blocks its gate; the next tier is blocked by the gate itself so the tower stalls until a
-# human closes it; one feature's tasks are one chained line; and every ticket's id reads
+# `parent-child` edge anywhere. The tickets under a gate are the ones whose id names it; the next gate
+# is blocked by the gate itself so the tower stalls until a human closes it; one feature's tasks are one
+# chained line; and every ticket's id reads
 # <repo>-<kind>-<uuid>-<hierarchy>, because that id is the only thing the loop reads to find a branch.
 # Every id here comes out of CLI/src/create-beads/ and none is typed by hand — a hand-typed id is exactly
 # the thing the loop refuses.
@@ -70,8 +70,8 @@ createTower() {
       --id "$("$newTaskId" "$repo" "$FEAT")")
 
     UT1=$(bd create "Unit tests: parseLibraryCsv — every branch, boundary, empty/null, error" -t task -l unit-tests --silent \
-      -d "The parser function ALONE, no HTTP, no DOM: header row, missing columns, duplicate isbn13, row missing title AND author (and each alone), CRLF line endings, BOM prefix, empty file, whitespace-only file, a 10k-row fixture for the boundary. Every branch and boundary in parseLibraryCsv gets a test here. No component is tested on this tier." \
-      --acceptance "Every branch/boundary of parseLibraryCsv covered; suite green; nothing that belongs to the feature tier re-asserted here." \
+      -d "The parser function ALONE, no HTTP, no DOM: header row, missing columns, duplicate isbn13, row missing title AND author (and each alone), CRLF line endings, BOM prefix, empty file, whitespace-only file, a 10k-row fixture for the boundary. Every branch and boundary in parseLibraryCsv gets a test here. No component is tested here." \
+      --acceptance "Every branch/boundary of parseLibraryCsv covered; suite green; nothing that belongs to the feature tests re-asserted here." \
       --id "$("$newTaskId" "$repo" "$FEAT")")
 
     FE=$(bd create "Import page — file picker, parsed preview, confirm" -t task -l frontend-ui --silent \
@@ -81,7 +81,7 @@ createTower() {
 
     FT=$(bd create "Feature tests: the import flow wired — upload → preview → confirm → shelf" -t task -l feature-test --silent \
       -d "One feature's pieces proved WIRED on the feature branch, where every task of this feature has landed as a commit: real CSV fixture through the real endpoint into the real store, then the page against it. Successes and failures of THIS feature surface here: happy path, duplicate-flagged file, all-rejected file, and the shelf's state after confirm (tags landed, duplicates not doubled)." \
-      --acceptance "Flow proven end to end for one success and one failure per surface; nothing re-asserts a unit-tier case; runs against the real stack, no mocked parser." \
+      --acceptance "Flow proven end to end for one success and one failure per surface; nothing re-asserts a unit-test case; runs against the real stack, no mocked parser." \
       --id "$("$newTaskId" "$repo" "$FEAT")")
 
     FREV=$(bd create "Review: import feature — trace the change, run the suites, certify" -t task -l feature-review --silent \
@@ -101,7 +101,7 @@ createTower() {
 }
 
 wireDependencies() {
-    # every ticket of a tier blocks its gate — that set of blockers IS the tier
+    # every ticket under the gate blocks it — this harness wires them all, which the real tower does not
     for t in "$BE" "$UT1" "$FE" "$FT" "$FREV"; do bd dep add "$t" "$FEAT" >/dev/null; done
     for t in "$E2E" "$EREV"; do bd dep add "$t" "$EPIC" >/dev/null; done
 
@@ -111,14 +111,14 @@ wireDependencies() {
     bd dep add "$FT" "$FE" >/dev/null
     bd dep add "$FREV" "$FT" >/dev/null
 
-    # the next tier waits on the gate itself, and the epic chain runs e2e → review
+    # the next gate waits on the gate itself, and the epic chain runs e2e → review
     bd dep add "$E2E" "$FEAT" >/dev/null
     bd dep add "$EREV" "$E2E" >/dev/null
 }
 
-probeCloseGateWithOpenTier() {
+probeCloseGateWithOpenTickets() {
     echo "P3 probe — closing the EPIC gate while the tickets that block it are still open:"
-    bd close "$EPIC" --reason "probe: closing a gate with its tier still open" 2>&1 | head -2 | tee -a "$walkLog" || true
+    bd close "$EPIC" --reason "probe: closing a gate with its tickets still open" 2>&1 | head -2 | tee -a "$walkLog" || true
     bd reopen "$EPIC" >/dev/null 2>&1 || true
     echo "P3 result above; walk begins." | tee -a "$walkLog"
 }
@@ -155,14 +155,14 @@ walk() { # walk <phase> <max-ticks> — claim+close until frontier empty
 }
 
 phaseA() {
-    echo "=== PHASE A — feature tier drains, tower should STALL at the open feature gate ===" | tee -a "$walkLog"
+    echo "=== PHASE A — the feature's tickets drain, tower should STALL at the open feature gate ===" | tee -a "$walkLog"
     walk A 40 || true
 }
 
 reportTicketsStuckBehindTheGate() {
     echo "--- stalled? open/blocked tickets left behind the feature gate:"
     bd list --json --status open,blocked --include-gates 2>/dev/null | jq -r '.[] | "\(.id) [\(.status)] \(.issue_type): \(.title)"' | tee -a "$walkLog"
-    echo "--- the feature gate's tier (the tickets that block it), and the epic gate's:"
+    echo "--- what blocks the feature gate, and what blocks the epic gate:"
     bd dep list "$FEAT" -t blocks --json 2>/dev/null | jq -c '.[] | {gate: "'"$FEAT"'", blocker: .id, type: .dependency_type, status: .status}' | tee -a "$walkLog"
     bd dep list "$EPIC" -t blocks --json 2>/dev/null | jq -c '.[] | {gate: "'"$EPIC"'", blocker: .id, type: .dependency_type, status: .status}' | tee -a "$walkLog"
 }
@@ -183,7 +183,7 @@ newDatabaseAtRoot
 probeCloseTicketBehindABlocker
 createTower
 wireDependencies
-probeCloseGateWithOpenTier
+probeCloseGateWithOpenTickets
 reportTowerAndFrontier
 phaseA
 reportTicketsStuckBehindTheGate

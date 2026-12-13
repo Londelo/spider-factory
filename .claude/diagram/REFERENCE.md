@@ -45,11 +45,12 @@ and `scripts/` what npm runs.
 A file that moves breaks every link and every path that named it — grep the whole `.claude/diagram/` directory
 for the old path, not just the node you came to fix.
 
-**These diagrams are tier 3 of three.** The code is the only source of truth, and above it sit `README.md` and
-`.claude/CLAUDE.md`, both pointing down here. A fact lives at the deepest tier that owns it and nowhere else —
-so a fact you change here, you change here first, then check the two tiers above did not keep an old copy.
+**These diagrams are the third of three docs.** The code is the only source of truth, and above it sit
+`README.md` and `.claude/CLAUDE.md`, both pointing down here. A fact lives at the deepest doc that owns it
+and nowhere else — so a fact you change here, you change here first, then check the two docs above did not
+keep an old copy.
 
-**The tiers, their depths, the three agents, the `DOCS LAST RUN FROM:` span and the rule that docs move only
+**The docs, their depths, the three agents, the `DOCS LAST RUN FROM:` span and the rule that docs move only
 when Londelo asks are owned by the `sf-documentation` skill. Load it; do not restate it here.** If you are that
 agent: read the code, never your memory of it; rebuild `dist/` when you are done; and report which file, which
 node or step, and which line of code you read to get it right.
@@ -95,7 +96,7 @@ exists (validate fails).
 - **Repeated rounds repeat the structure, never the prose.** Every round draws the same four arrows — the loop
   claims, the claim hands over a ticket, that ticket's label calls its worker, the worker does the work — so the
   reader can see it is a loop and see which ticket belongs to which worker. What is capped is the words: one or
-  two lines naming the ticket, its tier, and what its close releases. Collapsing a round to a single
+  two lines naming the ticket, its gate, and what its close releases. Collapsing a round to a single
   `dispatcher -> worker` arrow hides both, and is the failure this bullet exists to prevent.
 - **What a thing *is* belongs on the node's `summary`; what it is doing *here* belongs on the step.** For most
   nodes the `summary` is the whole of what the node says — there is no modal to open. Only an agent or a ticket

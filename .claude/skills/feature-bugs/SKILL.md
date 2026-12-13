@@ -42,7 +42,7 @@ to catch it here. Read it through `bead-read`; each condition's why lives with i
 - the epic is **named and real** — ask which epic if it isn't
 - its gate is **`open`** — a closed gate means its branch is already merged
 - its gate **carries a `branch`** — `bead-create` §The metadata keys owns what its absence does
-- its tier has an **e2e ticket** — the one ticket labelled `epic-e2e-test`, which `plan-epic` created
+- its gate's tickets include an **e2e ticket** — the one ticket labelled `epic-e2e-test`, which `plan-epic` created
 - **no bug in the list belongs to a feature whose gate is still open** — that bug belongs on that live branch,
   not a new one. Name it and leave it out.
 
@@ -69,7 +69,7 @@ Not a plan. Just enough that the order in Step 3 and the `origin`/`touches`/`wai
 facts and not guesses. Per bug:
 
 - **the origin** — which existing feature the broken thing came out of, and *which of its tickets built that
-  thing*. Read the originating feature's tier through `bead-read` and name the real ticket ids, not a guess at
+  thing*. Read the originating feature's tickets through `bead-read` and name the real ticket ids, not a guess at
   them: the person fixing the bug is going to read those tickets to find out what was decided and what was
   being built when this broke. Record the originating gate's id and its `branch` too — that is where the
   original work was committed, and the history is part of the answer
@@ -106,7 +106,7 @@ the list gets summarised away**:
 ```
 # <Epic> — bug fixes
 
-This tier is a set of BUG FIXES, not new work. Every bug below is something that shipped and does not do what
+This gate is a set of BUG FIXES, not new work. Every bug below is something that shipped and does not do what
 it should. The tickets under this gate each repair one of them, one ticket per bug, and each of those tickets
 carries its own origin so whoever picks it up can go read the work that produced the bug.
 
@@ -159,7 +159,7 @@ Agent(
   inside it, your usual gate with its own branch, the Feature start, the worker tasks, the suite, the review,
   and the edge onto the epic's e2e ticket. Ordinary in shape; unusual only in that its tickets repair things.
 
-  Write into the gate's description, above the bug list, that this tier is a set of bug fixes — plan-task reads
+  Write into the gate's description, above the bug list, that this gate is a set of bug fixes — plan-task reads
   the gate and nothing else, so it must know it is writing tickets that each repair a named symptom and carry
   the proof that symptom is gone, not greenfield requirements. Then copy the ## Bugs block in verbatim, origins
   included, so the gate holds the whole list and names which existing features it came out of.
@@ -183,12 +183,12 @@ worker then builds something new beside the bug instead of removing it.
 
 ## Step 6 — prove the hand-off landed
 
-Read the new tier back through `bead-read`. The structural checks belong to `bead-create` §The six row shapes
+Read the new gate back through `bead-read`. The structural checks belong to `bead-create` §The six row shapes
 and §Proving the write — run them. What only this skill can check is the list itself:
 
 - **count the bugs** in the gate's description against your package, one by one. A bug missing here silently
   never gets fixed — this is the check
-- the gate's description **says out loud that the tier is a set of bug fixes**. That line is the only way
+- the gate's description **says out loud that this is a set of bug fixes**. That line is the only way
   `plan-task` ever learns it, and a fix planned as new work is a bug left in place
 - **every worker ticket carries its own bug's origin in its own description** — read each one, not a sample.
   The gate holding the list is not enough: a worker sees only its ticket, so an origin that never made the trip

@@ -42,10 +42,10 @@ feature or a task yourself, and nobody runs those two planners by hand — an ag
 by its parent has no command of its own.
 
 **When every planner has returned you spawn `plan-dependencies` and wait for it.** It is the last agent to
-touch the tower: it reads every ticket, writes every edge, and releases the whole thing to the loop. You are
-the only agent who sees all three altitudes at once, so you are the one who calls it — and until it has run,
-**nothing in the tower is on the frontier**, because every row you and the planners below you made is wearing
-`unwired`.
+touch the tower: it takes a set of ticket ids, reads everything sharing their branches, writes every edge,
+and releases the set to the loop. You are the only agent who sees all three altitudes at once, so you are
+the one who calls it — and until it has run, **nothing in the tower is on the frontier**, because every row
+you and the planners below you made is wearing `unwired`.
 
 ## Name the epic's branch
 
@@ -227,12 +227,13 @@ tower exists — unwired, and invisible to the loop.
 Every ticket now exists and none of them is in order. Spawn the last agent, and wait for it:
 
 ```
-Agent(subagent_type: "plan-dependencies", prompt: "Epic <epic-id>. Wire this tower.")
+Agent(subagent_type: "plan-dependencies", prompt: "Wire these tickets: <epic-id>.")
 ```
 
-Same rule: the epic id and nothing else. It reads the whole tower out of the database, writes every edge,
-and strips `unwired` ticket by ticket — **until it has run, nothing is on the frontier**, so this is the step
-that makes the tower real.
+It takes **a set of ticket ids and nothing else** — an epic is simply the largest set there is, and it widens
+from whatever you name to every ticket sharing their branches. It reads the whole thing out of the database,
+writes every edge, and strips `unwired` ticket by ticket — **until it has run, nothing is on the frontier**,
+so this is the step that makes the tower real.
 
 Then report the **whole tower**, not just your four rows: every feature with its branch, its Feature start
 and what that peg waits on, each feature's chain of tickets with their labels, the epic's own three tickets,

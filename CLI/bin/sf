@@ -7,9 +7,6 @@
 #   sf tower             the picture, ../src/tower/index.sh; the whole database as one tree, writes nothing
 #   sf commit            the committer, ../commit.sh; stages everything, subject is agent:branch:message, then pushes
 #   sf hook              the worker's Stop hook, ../src/agent-hooks/; the name the worker agents' frontmatter calls
-#   sf wait-until-closed ../src/wait-until-closed.sh; blocks until the tickets named on the command line read
-#                        closed. Deliberately absent from `sf --help` — a person never types it, the review
-#                        agent runs it over the tickets it filed and holds its own claim lease while it does.
 #   SF_AGENT_COMMAND (claude) — the command every agent runs through, the planners, the watcher and the workers alike
 #   The contracts are .claude/CLAUDE.md §The dispatcher and §Plan agents.
 set -uo pipefail
@@ -100,7 +97,6 @@ locateEngines() {
     towerView="$here/../src/tower/index.sh"
     committer="$here/../src/commit.sh"
     stopHook="$here/../src/agent-hooks/worker-stop.sh"
-    ticketWait="$here/../src/wait-until-closed.sh"
 }
 
 requireEngine() {
@@ -147,12 +143,6 @@ dispatchTowerView() {
     requireInsideFactory
     requireEngine "$towerView"
     exec bash "$towerView" "$@"
-}
-
-dispatchTicketWait() {
-    requireInsideFactory
-    requireEngine "$ticketWait"
-    exec bash "$ticketWait" "$@"
 }
 
 dispatchHook() {
@@ -209,9 +199,6 @@ runRequestedCommand() {
             ;;
         commit)
             dispatchCommitter "${@:2}"
-            ;;
-        wait-until-closed)
-            dispatchTicketWait "${@:2}"
             ;;
         hook)
             dispatchHook "${@:2}"

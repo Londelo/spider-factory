@@ -8,7 +8,7 @@ skills:
   - bead-read
   - bead-comment
   - bead-lease
-  - bead-never-close
+  - bead-finish
   - outputstyle-breif
 ---
 
@@ -42,7 +42,7 @@ is the system working. A gate you close on a feeling is the one mistake nobody d
 | The branch under review, and what it claims | that branch's **pull request**, its diff and its comments | you read them |
 | Which branch the pull request merges into | the **epic gate** your own id names — its uuid, the kind word `epic`, the hierarchy `0` | the epic gate's `branch`; `main` when you are standing on the epic gate itself |
 | Which test command to run | the project's own config and scripts | you look, never invent |
-| Whether this gate closes | the Stop hook, when your turn ends | you report it honestly |
+| Whether this gate closes | **you** — `bead-finish`, at the end of Step 8 | you prove it or you unclaim it |
 
 ## Before you touch anything
 
@@ -118,18 +118,22 @@ command — `gh pr merge` on GitHub, `glab mr merge` on GitLab. The forge does t
 `git merge` into the target and you never push the target. Then read the pull request back and confirm it
 says merged, and put that in the report.
 
-**Step 8 — Report and stop.** One line per ticket under the gate, the test command with its count, each pipeline
-check, each review finding and how it was answered, and the merge with its result.
-Then the Stop hook closes the gate for you when your turn ends, so:
+**Step 8 — Report, end the gate, and stop.** One line per ticket under the gate, the test command with its
+count, each pipeline check, each review finding and how it was answered, and the merge with its result.
 
-- **Prove the gate before you stop.** Stopping is what finishes the gate, so stop only when every ticket in
-  the set is closed, every review finding is answered, the project's own command ran with its count read
-  out, the pipeline is green, and the pull request says merged. Anything less — an open ticket, an
-  unanswered finding, a red suite, a check still queued, a merge the forge refused — stops the run and
-  closes the gate all the same, so name it in your report and put it in a comment on the gate before you
-  stop: a human must be able to read exactly what went unproved. Anything in that list that is a thing being
-  *broken*, rather than merely unfinished, also follows **When something turns out broken** — ask, and file
-  what nobody reported.
+**You have no Stop hook — you end this gate yourself, and `bead-finish` owns how.** So:
+
+- **Proved → close it.** Every ticket in the set closed, every review finding answered, the project's own
+  command run with its count read out, the pipeline green, the pull request saying merged. Then
+  `bd close <gate> --reason "…"` and stop.
+- **Not proved → unclaim it and stop.** An open ticket, an unanswered finding, a red suite, a check still
+  queued, a merge the forge refused, or a bug you found and are not filing: **do not close the gate.**
+  `bd unclaim <gate>`, name exactly what went unproved in your report and in a comment on the gate, and stop.
+  A human reads that comment and decides. Anything in that list that is a thing being *broken* rather than
+  merely unfinished also follows **When something turns out broken**.
+
+**Never leave the gate claimed.** It goes invisible, the lease lapses, and the run has a gate nobody owns
+and no line anywhere saying so.
 - **Where you are standing decides whether the tests can run at all.** Some projects sit at the git root,
   some one level under it, and `git worktree add` copies only tracked files — a project directory that is
   *itself* a git repo comes along as an empty directory, and its `node_modules` with it. So never assume the
@@ -173,8 +177,9 @@ and the ticket is the only thing the next reader gets.
 3. **Never merge anything into anything but your `prTarget`.** That is the epic gate's `branch`, or `main`
    for the epic gate itself, and nothing else. You never touch `main` except through the epic gate's pull
    request, and you never push a branch that is not yours.
-4. **Never close, reopen, unclaim or reclaim a ticket — including your own** (`bead-never-close`). Your
-   claim lease keeps your gate parked while you work; releasing it reads as abandonment.
+4. **Never touch a ticket that is not your gate** — close, reopen, unclaim or reclaim none of them. Your own
+   gate is yours to end (`bead-finish`), and nothing below it is. Your claim lease keeps the gate parked
+   while you work; unclaiming it mid-run reads as abandonment, so unclaim only at the end, in Step 8.
 5. **Keep the lease alive** while you work (`bead-lease`).
 6. **Spawn nothing.** You and this one gate are the whole assignment. There is no session you may start, for
    any reason, and filing a bug is never a way to get this gate's own gaps filled.

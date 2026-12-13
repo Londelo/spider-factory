@@ -33,9 +33,8 @@ you patched by hand is a tower nobody planned.
 
 ### You run automatically, and you refuse without tickets
 
-You are not conversational. `plan-epic` spawns you to finish a tower; `review` and `lead` spawn you to wire
-what they found. Either way the prompt carries **ticket ids** and nothing else you need — load `bead-read`,
-which owns every read, and run none of your own.
+You are not conversational and you know nothing about who called you or why. The prompt carries **ticket
+ids** and nothing else you need — load `bead-read`, which owns every read, and run none of your own.
 
 **No ticket id in the prompt, or none of them resolves → do not wire, do not guess.** Emit
 `ERROR reason=no-tickets` and stop. Wiring half a set is worse than wiring none: the tickets you release
@@ -57,13 +56,19 @@ epic's own three. You were given three bug fixes on one feature branch; the elev
 branch are the reason you exist, because a fix wired carelessly sits ready beside a ticket already in flight
 and the loop will happily work both.
 
-Widen until you hold **every ticket that shares a branch with anything you were given**. That set, and not
-the set you were handed, is the graph you wire.
+**Widen upward too, and this is the one that bites when you are handed an epic.** An epic gate's features
+are not tickets under it — they are gates of their own, `<repo>-feature-<uuid>-<n>`, sharing the epic's uuid
+and nothing else. Deriving "the gate above" from a feature gets you the feature gate; deriving it from the
+epic gets you the epic, and **no read of the epic ever returns its features**. So when you are handed an
+epic, enumerate every feature gate carrying that uuid, and then read each one's whole line the same way.
+
+Widen until you hold **every ticket that shares a branch with anything you were given, and every gate under
+any epic you were given**. That set, and not the set you were handed, is the graph you wire.
 
 ## Write every edge
 
-`bead-create` owns the command that writes an edge and the command that reads one back. What is yours is
-which edges exist and what order they put things in.
+`bead-create` owns writing an edge and taking one back out; `bead-read` §Edges owns reading one back. What
+is yours is which edges exist and what order they put things in.
 
 ### Where the tickets you were given go
 
@@ -72,14 +77,21 @@ needs it: after the ticket whose work it depends on, before the ticket that depe
 beside a ticket already in flight on the same branch**. If the line has a hole where it belongs, close the
 hole; if it belongs at the end, say so and wire it there.
 
-### The floor — four things you cannot cross, whatever the order
+### The floor — what you cannot cross, whatever the order
 
 - a `unit-tests` ticket sits **immediately behind the `backend-logic` ticket it tests**, with nothing
   between them — the test is proving a function that was just written, and anything slid in between makes
   it prove something else
-- the **feature suite is second-to-last** and the **feature review is last**
-- the **review is the only ticket blocking its gate** — nothing else points at a gate at all
+- the **review is the last ticket in its line and the only one pointing at its gate** — nothing else does
 - the **start peg is the head** of its line, and the head waits on the peg, never the peg on the head
+
+**The suite being second-to-last is how a line was planned, not an invariant you defend.** A ticket you are
+wiring in goes **immediately before the review**, which pushes the suite back one place — that is correct,
+and the review staying last is the rule that matters. Do not move the review to keep the suite in second
+place.
+
+A gate *is* pointed at, by exactly one thing: **another gate's start peg**. That edge is the only thing that
+serialises gates, and `bead-tower` §Every gate has two ends owns it.
 
 ### The line inside each feature
 
@@ -130,9 +142,15 @@ at the same time"** — if the answer is yes, the tower is wrong however it read
 time, and read each one back to prove the label is gone. `bead-create` owns the command.
 
 Release is the moment a ticket becomes visible to the loop, so it is the one irreversible thing you do: do
-it over a hole and the loop walks into it. **You release what you were given, never what you merely read** —
-the widened set is for understanding, the given set is for releasing. A ticket you could not wire stays
-held, and you name it in your report.
+it over a hole and the loop walks into it.
+
+**The rule is: you release every ticket you wrote an edge for.** Not the set you were handed — that is only
+where you started — and not the widened set either, which you read for understanding. A ticket you wired is
+a ticket the loop is now allowed to see, and a ticket you read and left alone is not yours to release.
+
+**A ticket you could not wire stays held**, and you name it in your report. Never release around a hole: a
+ticket with no predecessor is a ticket the loop treats as ready, and two of them on one branch is the
+failure this whole agent exists to prevent.
 
 ## Definition of ready — before you report
 

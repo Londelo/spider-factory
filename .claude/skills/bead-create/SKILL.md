@@ -98,6 +98,18 @@ both directions, because a reversed edge reads as an edge that exists.
 Writing an edge that closes a loop is refused outright: `Error: adding dependency would create a cycle`.
 That is the graph telling you the same pair is already wired the other way.
 
+### Taking an edge back out
+
+A ticket has **exactly one** predecessor, so inserting one into the middle of a line means moving the edge
+that was there:
+
+```bash
+bd dep remove <blocked> <blocker>        # same argument order as bd dep add
+```
+
+Read it back afterwards the way `bead-read` §Edges says — a removal that silently did nothing leaves the
+ticket with two predecessors, and the loop will work both.
+
 ## The label that holds a ticket back
 
 `unwired` keeps a ticket off the frontier while the tower is still being built — `bead-tower` §The labels

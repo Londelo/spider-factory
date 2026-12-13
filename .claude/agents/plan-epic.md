@@ -227,13 +227,23 @@ tower exists — unwired, and invisible to the loop.
 Every ticket now exists and none of them is in order. Spawn the last agent, and wait for it:
 
 ```
-Agent(subagent_type: "plan-dependencies", prompt: "Wire these tickets: <epic-id>.")
+Agent(subagent_type: "plan-dependencies", prompt: "Wire this tower.
+
+Epic <epic-id> — a fresh epic, nothing wired yet. It has <n> features:
+  <feature-gate-id>  <feature name>  branch <feature branch>
+  <feature-gate-id>  <feature name>  branch <feature branch>
+Every ticket in this epic is wearing unwired and none of it is in order. Write every dependency: each
+feature's own line, the edges between features, this epic's e2e and review, and the edges to any other epic.
+Release every ticket you wire.")
 ```
 
-It takes **a set of ticket ids and nothing else** — an epic is simply the largest set there is, and it widens
-from whatever you name to every ticket sharing their branches. It reads the whole thing out of the database,
-writes every edge, and strips `unwired` ticket by ticket — **until it has run, nothing is on the frontier**,
-so this is the step that makes the tower real.
+**Name the epic and every feature gate under it, with its branch.** Do not hand it the epic id alone and
+assume it will find the rest — an epic's features are gates of their own sharing only the uuid, and no read
+of the epic returns them. It takes a set of ids and the shape of what they are; the more of the tower you
+name, the less it has to guess.
+
+It reads the whole thing out of the database, writes every edge, and strips `unwired` ticket by ticket —
+**until it has run, nothing is on the frontier**, so this is the step that makes the tower real.
 
 Then report the **whole tower**, not just your four rows: every feature with its branch, its Feature start
 and what that peg waits on, each feature's chain of tickets with their labels, the epic's own three tickets,

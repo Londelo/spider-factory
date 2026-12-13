@@ -272,14 +272,13 @@ What the loop does on each tick, in order:
 5. **A worktree is built or reused for that branch**, and the session starts inside it with no environment
    at all — every fact the worker needs is a literal in its prompt.
 6. **The worker works and commits.** It never closes its own ticket.
-7. **The Stop hook finishes it.** Only a session the harness reports `done` lands work: commit, push, find
-   or open the branch's pull request, write `pr`, close the task. Anything else leaves the ticket claimed
-   with nothing pushed.
+7. **The Stop hook finishes a worker's ticket.** Only a session the harness reports `done` lands work:
+   commit, push, find or open the branch's pull request, write `pr`, close the task. Anything else leaves
+   the ticket claimed with nothing pushed. **`review` and `lead` have no Stop hook** — they end their own
+   tickets, and `bead-finish` owns how.
 8. **The next ticket in the line becomes ready**, and the tick repeats.
 
-A gate is the one thing that is not work. `lead` proves the gate — every ticket under it closed, its review
-answered, the project's own tests green, the pipeline green — and merges the branch's pull request through
-the forge, never a local merge.
+A gate is the one thing that is not work, and `lead`'s procedure for proving one is its own file's business.
 
 ## The rules that break the tower
 
@@ -292,5 +291,7 @@ the forge, never a local merge.
 - Nothing reaches the frontier while it wears `unwired`, and only `plan-dependencies` strips it.
 - Only the review blocks a gate.
 - A start gate waits on other gates, never on the tickets under its own.
-- Nobody but the Stop hook closes a ticket, and no worker closes its own.
-- A gate is claimed by status, never by `bd ready --claim`.
+- Nobody but the Stop hook closes a **worker's** ticket, and no worker closes its own. `review` and `lead`
+  have no hook and end their own tickets — `bead-finish` owns how.
+- A gate is claimed by status, never by `bd ready --claim`, and never unclaimed — it goes back to `open` by
+  a status write.

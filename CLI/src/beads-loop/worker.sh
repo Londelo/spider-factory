@@ -35,8 +35,8 @@ Rules:
    somebody else's tower. Run \`bd where\`; it must name that database. When it names another one, put
    \`-C '$towerDir'\` on every beads command you run from then on and say so in your report — never \`cd\`
    into a tower that is not yours.
-2. Hold your lease and never close your own ticket — the \`bead-lease\` and \`bead-never-close\` skills
-   are the whole of both rules, and they are loaded for you.
+2. Hold your lease — \`bead-lease\` is the whole of that rule, and it is loaded for you. How your ticket
+   ends is your agent file's to say, not this prompt's.
 $stayOnBranchRule"
 }
 

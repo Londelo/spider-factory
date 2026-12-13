@@ -116,7 +116,11 @@ Report the results to the user. If anything is stale or missing, note it.
 Tell the user:
 - Where to look for ready work: `bd ready` — claiming is the dispatcher's job (`sf loop`), not something
   to do by hand
-- How to create an issue: `bd create "title" -p 2 -t task` (an epic or feature is `-t gate`, unlabelled)
+- How to create an issue: `bd create "title" -p 2 -t task` — **but never in a tower.** A bare `bd create`
+  mints a flat id that reaches no gate, and the loop refuses it `reason=no-epic-gate` and leaves it claimed
+  forever. Every id in a tower comes from `CLI/src/create-beads/`; `bead-tower` §The id owns why, and
+  `bead-create` owns the command. An epic or a feature is `-t gate`, and a gate carries no *dispatching*
+  label — `bead-tower` §The labels owns the set.
 - That they should restart Claude Code for hooks to activate
 - What `bd prime` does (prints workflow context and persistent memories)
 

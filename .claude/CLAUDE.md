@@ -195,6 +195,8 @@ One line each. These are memories, so the next agent does not rediscover them.
   the factory is not a state the system supports (and why such a worker leaves no log line at all).
 - `SF_POLL_S` must divide 60, or the loop refuses to start; the waiting-line cadence is `60 / SF_POLL_S`.
 - `SF_MAX_TICKETS` counts tickets the Stop hook **closed** this run (the `closes` file), not ticks.
+  **Known gap, not fixed:** `review` and `lead` have no Stop hook and close their own tickets, so their
+  closes never reach that file and a run with the limit set will not reach it on those two.
 - The overseer is **blocked from nothing and gated on permission**: full tools, `sf` allowed, no
   `--disallowedTools` flag — what stops it is the ask-first rule in its own agent file, never a tool list. The
   harness permission prompt is the backstop under that rule.

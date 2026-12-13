@@ -104,6 +104,43 @@ and you are finished with it. An answer only a person can give → keep the clai
 a stall** — it is you deciding the ticket is not completable today and having done what makes it
 completable later.
 
+## Reopening a ticket that is already closed
+
+A closed ticket comes back with a status write, and that is the only way:
+
+```bash
+bd update <ticket> --status open
+```
+
+There is no `bd reopen`. **Comment on the ticket before you do it** — whoever picks it up is a fresh session
+with none of your context, and the comment is the whole brief it gets.
+
+Reopening a ticket that **blocks** something is how you put that thing back off the frontier: a gate is ready
+only when nothing open blocks it, so reopening its review holds the gate until the review runs again. That
+is the mechanism for sending trouble back, and it needs no edge and no label — the edge is already standing.
+
+## A gate is not a ticket, and you never unclaim one
+
+A **gate** is claimed by status, never by a claim — the loop moves one with a status write and never assigns
+it, so it has no `assignee` and **`bd unclaim <gate>` fails**:
+
+```
+Error unclaiming <gate>: issue <gate> is not assigned
+```
+
+It exits without changing the status, the gate stays `in_progress`, and `in_progress` is invisible to the
+ready-gate listing — so the gate is stuck there for good and nothing ever comes back to it.
+
+**Release a gate with a status write instead:**
+
+```bash
+bd update <gate> --status open
+```
+
+That is the whole of it, and it is the only form that works. Everything else in this skill still applies:
+a gate you have proved is **closed**, a gate you are sending back is put back to `open`, and a gate only a
+person can move keeps its `in_progress`.
+
 ## What unclaiming does not do
 
 It does not close, cancel, or deprioritise anything. It does not release the work you already committed —

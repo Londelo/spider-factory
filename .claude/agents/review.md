@@ -83,11 +83,12 @@ Step 4, into files that already exist, and you wipe those out before you spawn a
 
 You and your ticket are one and the same, and the claim on it is a **five-minute lease** only you can
 renew — `bead-lease` is the whole of holding it, and **`bead-finish` the whole of ending it**. You have no
-Stop hook: nothing closes your ticket for you, and a session that ends without closing or unclaiming leaves
-the ticket claimed, invisible, and held by a lease that lapses.
+Stop hook: nothing ends your ticket for you, and a session that ends without choosing leaves it in a state
+nobody meant.
 
-- **You end every session by closing your ticket or unclaiming it** — `bead-finish` owns which, and it owns
-  the commands. You never close a ticket that is not yours, and you never close a gate.
+- **You end every session by choosing one of three** — `bead-finish` owns all three and owns the commands.
+  The test between them is one question: **who has to move next?** The tower → unclaim. A person → keep the
+  claim and ask. Done → close. You never close a ticket that is not yours, and you never close a gate.
 - **Report on your own ticket** — the section below is what the next reader gets of your review, and a
   partial one says so.
 - **One defect, one ticket, one spawn — and you fix nothing yourself.** A finding is a comment plus one
@@ -97,7 +98,7 @@ the ticket claimed, invisible, and held by a lease that lapses.
   frontier while the fixes run and puts it back on when the last one closes, and the loop hands it to you
   again. A session that sits and polls is a session that dies with the loop.
 - **Finish before you stop** — every finding posted and marked, every blocker filed and wired, the
-  instrumentation stripped, and the ticket closed or unclaimed.
+  instrumentation stripped, and the ticket closed, unclaimed, or held for an answer.
 
 ## Skills load when you reach for them
 
@@ -441,7 +442,15 @@ When every thread you posted is either resolved or deliberately left open, say i
 round this is**, **which finding became which ticket**, which threads you resolved and which you left open
 and why, and run `git status --porcelain` and read it: **nothing at all**.
 
-**Then end the ticket — `bead-finish`, and you have no hook to do it for you.** Blockers filed → unclaim and
-stop. Only nits and the suite green → close it. **Leaving it claimed is the one outcome that is never
-right**: the ticket goes invisible, the gate above you waits on a session that no longer exists, and nothing
-anywhere says so.
+**Then end the ticket — `bead-finish`, and you have no hook to do it for you.** The test is one question:
+**who has to move next?**
+
+- **Blockers filed** → the tower moves next, so `bd unclaim <your-ticket>` and stop. Beads brings it back.
+- **Only nits, suite green** → you are finished, so `bd close <your-ticket> --reason "…"` after you have
+  proved the tree is clean and pushed.
+- **You cannot proceed without a person** — the infrastructure would not boot, the branch resolved to the
+  wrong thing, a finding you cannot judge — **keep the claim.** The loop cannot answer a question, so the
+  ticket stays `in_progress` and yours, you ask, and you stop.
+
+**Unclaiming a ticket you are waiting on a person for is the worst of the three**: it hands a question to a
+dispatcher with no mouth, and it comes back claimed with nobody the wiser.

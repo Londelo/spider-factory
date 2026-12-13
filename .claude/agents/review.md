@@ -368,17 +368,19 @@ one test down; a narrow test nobody needed is cheap, a journey that re-tests a b
 you are still making them — that is why this is safe to do at all, and why nothing you spawn here can race
 the loop for this branch.
 
-**Then one `plan-dependencies`, once, with all of them — and your own ticket named last.** It reads the
-tickets, widens to everything sharing their branches, slots each one into the feature's line, strips
-`unwired`, and **writes the edge from every one of them into your ticket**, so you cannot close until they
-have.
+**Then one `plan-dependencies`, once, with all of them and your own ticket named as the one they must all
+land before.** It reads the tickets, widens to everything sharing their branches, and slots each one into the
+feature's line — **your ticket is the last thing in that line**, so a fix slotted in front of it becomes
+your ticket's predecessor, and that is what holds you open. No second edge and no special case: the line
+already ends at the review, and every ticket in it has exactly one predecessor.
 
 ```
-Agent(subagent_type: "plan-dependencies", prompt: "Wire these tickets: <id>, <id>, <id>, and block <your-review-ticket-id>.")
+Agent(subagent_type: "plan-dependencies", prompt: "Wire these tickets: <id>, <id>, <id>. They all have to land before <your-review-ticket-id>.")
 ```
 
-**You never strip `unwired` yourself and you never write an edge.** Those two things belong to that agent
-alone, and a ticket you released by hand is a ticket the loop meets mid-wire.
+It strips `unwired` last, which is the moment they become real. **You never strip `unwired` yourself and you
+never write an edge** — those two things belong to that agent alone, and a ticket you released by hand is a
+ticket the loop meets mid-wire.
 
 ### Step 9 — Unclaim, and let the tower bring you back
 

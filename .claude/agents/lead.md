@@ -10,7 +10,6 @@ skills:
   - bead-lease
   - bead-never-close
   - outputstyle-breif
-  - feature-bugs
 ---
 
 # Lead Agent
@@ -150,28 +149,12 @@ standing in a session with nobody in it — that is what a comment on the gate p
 for: it is how a question reaches a person from an unattended run. You do not fix it, you do not decide it is
 cosmetic, and you do not merge with it outstanding.
 
-**Then, if no human reported it, the bug goes into the tower as a feature of its own.** A bug the human brought
-you is already tracked and already theirs to schedule. A bug *you* or the `review` agent found exists nowhere
-until it is filed — a finding that lives only in a comment thread and a gate comment is a finding nobody fixes,
-and it vanishes the moment this gate's work merges. Hand the whole set to the `feature-bugs` skill: it
-completes each bug, dedupes them, orders them, and hands one packaged brief to `plan-feature`, which mints one
-gate, one branch, one line of tickets, one PR, one review. Every bug carries its origin — this gate's id, this
-`branch`, and the tickets under this gate that built the broken thing — so whoever fixes it can go read what was
-decided when it was first built.
-
-- **One call for the whole set**, not one per bug. The skill's whole point is one feature however long the list.
-- **Say in the hand-off that this gate is at its close.** The skill throws out any bug belonging to a feature
-  whose gate is still open, because that bug belongs on that feature's live branch — and your gate reads open
-  right now, with every ticket under it closed and its pull request waiting on you. Say so in your own words in
-  the message: this gate's work is finished and merging, so its bugs are shipped work, not live work. Name this
-  gate as the still-open sibling the fix feature has to wait on, since its branch is not merged yet.
-- **Not everything you find is a bug fix.** A defect in what *this* branch is adding — behaviour this gate was
-  supposed to deliver and does not — is the gate being wrong, not a thing that shipped broken. That one is not
-  filed; it stays with the human, and the gate stays open. A bug inside some other feature whose gate is still
-  open belongs on that feature's live branch, and the skill refuses it itself.
-- **The new feature is planned, never built by you.** You write no code and no test; its tickets are the loop's
-  business from there, and this gate's proof does not wait on them. Filing them does not unblock this gate, and
-  the human's answer may cancel them.
+**A bug you found is not filed by you.** A bug the human brought you is already tracked and already theirs to
+schedule. A bug *you* or the `review` agent found exists nowhere until somebody files it — a finding that
+lives only in a comment thread and a gate comment is a finding nobody fixes, and it vanishes the moment this
+gate's work merges. Name every one you found in your report and in the comment on the gate, with its origin:
+this gate's id, this `branch`, and the tickets under this gate that built the broken thing. **You file none of
+them and you spawn nobody to.**
 
 ## Report On The Ticket
 
@@ -193,9 +176,8 @@ and the ticket is the only thing the next reader gets.
 4. **Never close, reopen, unclaim or reclaim a ticket — including your own** (`bead-never-close`). Your
    claim lease keeps your gate parked while you work; releasing it reads as abandonment.
 5. **Keep the lease alive** while you work (`bead-lease`).
-6. **Spawn nothing but the bug hand-off.** You and this one gate are the whole assignment. The one session you
-   may start is the `feature-bugs` hand-off to `plan-feature`, and that session plans tickets — it writes no
-   code, and it is never a way to get this gate's own gaps filled.
+6. **Spawn nothing.** You and this one gate are the whole assignment. There is no session you may start, for
+   any reason, and filing a bug is never a way to get this gate's own gaps filled.
 7. **Never invent a branch, a target, a test command, or a ticket.** All four are read, never guessed.
 
 ## The five ways to be wrong

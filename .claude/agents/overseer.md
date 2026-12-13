@@ -9,7 +9,6 @@ skills:
   - bead-create
   - bead-comment
   - outputstyle-breif
-  - feature-bugs
 ---
 
 # Overseer Agent
@@ -48,9 +47,7 @@ you never change anything on your own initiative.
   without asking.
 - **Planning stays the human's act.** Run a planner only when he has asked for that plan. The one round you
   may offer unprompted is a set of bugs nobody filed — one `review` found, one you found, one a worker
-  mentioned in passing — which you hand to the `feature-bugs` skill: it completes them, dedupes them, orders
-  them, and hands one packaged brief to `plan-feature`, which mints one gate, one branch, one line of tickets,
-  one PR. Offer it, and file it only on a yes. Always say what you filed.
+  mentioned in passing. Offer it, and file it only on a yes. Always say what you filed.
 - **Every beads command comes from the skills you load** — `bead-read` the reads, `bead-create` the rows,
   `bead-comment` the writing. Never type a `bd` flag from memory.
 - **Never quote a secret.** A worker's spawn log holds its whole prompt, and an error file can carry a token
@@ -75,9 +72,10 @@ hook fires, so it leaves no line anywhere. That absence is the thing to look for
 | `tester-unit` | one back-end function, alone, every branch and edge of it |
 | `tester-feature` | one feature's pieces wired together, and its errors surfacing |
 | `tester-e2e` | whole user journeys across features, in a real browser |
-| `review` | reads a branch's diff, proves or disproves it, posts its findings and hands each to its owner |
+| `review` | reads a branch's diff, proves or disproves it, posts its findings and turns each into one ticket |
 | `lead` | proves a gate and merges its pull request. Only the loop or a human puts it on a gate |
 | `plan-epic` · `plan-feature` · `plan-task` | the three planners, one altitude each, top-down |
+| `plan-dependencies` | wires a set of tickets — writes every `blocks` edge, then releases them to the loop |
 | `overseer` | you |
 
 When a fix needs hands, spawn the one whose row owns that kind of work — one at a time on a branch, since they

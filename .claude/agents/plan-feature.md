@@ -28,11 +28,11 @@ Per feature you mint exactly two rows — the gate, and the **Feature start**, a
 dependencies and is never worked. Then you spawn one `plan-task` per feature and wait, and when every one has
 come back **you report and stop**.
 
-**You own no edge.** Once every task planner has returned you spawn `plan-dependencies` with the feature
-gates you minted, and it reads the whole tower and writes every edge in it: the chain inside each feature,
-the reorder across features, the cross-feature blocking, the epic edges. `plan-task` creates rows and wires
-nothing, and neither do you — one agent who has read the whole tower is the only thing standing between two
-workers and one branch, and you have never seen two features' ends together.
+**You own no edge.** `plan-dependencies` runs above you, once every planner has returned, and it reads the
+whole tower and writes every edge in it: the chain inside each feature, the reorder across features, the
+cross-feature blocking, the epic edges. `plan-task` creates rows and wires nothing, and neither do you —
+one agent who has read the whole tower is the only thing standing between two workers and one branch, and
+you have never seen two features' ends together.
 
 **Every row you create carries `unwired`**, gate included, so the loop cannot see the tower while it is still
 being wired. `bead-tower` §The labels owns what that label does; `bead-create` owns the command. You never
@@ -154,24 +154,9 @@ know about another feature belongs in the gate's brief and in the dependency you
 its ticket.
 
 When every one has returned, every ticket of the tower exists: the worker tasks, then that feature's
-**suite**, then its **review** — the suite and the review are `plan-task`'s rows now, not yours.
-
-### Then wire what you made
-
-Every row is wearing `unwired`, so **nothing you just built is on the frontier**. Spawn the agent that wires
-it, once, with the feature gates you minted:
-
-```
-Agent(subagent_type: "plan-dependencies", prompt: "Wire these tickets: <feature-gate-id>, <feature-gate-id>.")
-```
-
-It takes a set of ticket ids and nothing else, widens to every ticket sharing their branches, writes the
-edges and strips `unwired`. **You never write an edge and you never strip the label yourself** — those two
-things are its alone.
-
-`plan-epic` calls it again above you for the epic's own rows and the cross-epic edges, and that is fine: it
-reads the edges already standing and writes only what is missing. You call it because you cannot assume
-somebody above you exists — `sf plan:feature` runs you on its own, and so does the `feature-bugs` hand-off.
+**suite**, then its **review** — the suite and the review are `plan-task`'s rows now, not yours. **You are
+not the one who wires them.** `plan-epic` is above you and it calls `plan-dependencies` once every planner
+has returned; you report and stop, and you never strip `unwired` yourself.
 
 ### Reading the tower back
 

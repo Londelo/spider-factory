@@ -13,9 +13,11 @@ model {
 
   machine = layer "The machine — one command in, background workers out" {
     summary "One command in, background workers out: the command, the installer, the webs cloner, the checks, the parameters, the dispatcher, the claim."
+    // The two labels the AGENT map does not hold live here, because they change what the loop
+    // *does* with a claim rather than who it spawns.
 
-    sfCli = cliTool "sf — the one command, and its eight" {
-      summary "The whole CLI: one bash file, eight commands, each one an engine beside it. Every one but bare `sf` runs only from inside the factory."
+    sfCli = cliTool "sf — the one command, and its six" {
+      summary "The whole CLI: one bash file, six commands, each one an engine beside it. Every one but bare `sf` runs only from inside the factory."
       link https://github.com/Londelo/spider-factory/blob/main/CLI/bin/sf "Source — CLI/bin/sf"
     }
 
@@ -33,7 +35,7 @@ model {
 
     preflight = noteDoc "The checks — everything that must hold before the first tick" {
       summary "The eight checks that must hold before the first tick; seven of them refuse the run outright."
-      link https://github.com/Londelo/spider-factory/blob/main/CLI/src/beads-loop/index.sh#L122-L136 "Source — beads-loop/index.sh lines 122–136, the bootstrap that runs them in order"
+      link https://github.com/Londelo/spider-factory/blob/main/CLI/src/beads-loop/index.sh#L128-L142 "Source — beads-loop/index.sh lines 128–142, the bootstrap that runs them in order"
       link https://github.com/Londelo/spider-factory/blob/main/CLI/src/beads-loop/preflight.sh#L5-L45 "Source — beads-loop/preflight.sh lines 5–45, checks 2–5 and 8"
       link https://github.com/Londelo/spider-factory/blob/main/CLI/utils/spawn.sh#L29-L39 "Source — CLI/utils/spawn.sh lines 29–39, requireAgentDefinition, the file check check 8 runs"
       link https://github.com/Londelo/spider-factory/blob/main/CLI/utils/console.sh "Source — CLI/utils/console.sh, die, the four reused refusals and the one beads probe"
@@ -46,7 +48,7 @@ model {
     }
 
     dispatcher = dispatcher "beads-loop/ — the dispatcher" {
-      summary "The engine: a tick dispatches any ready gate its tier flag opens, then claims one ready ticket, derives its branch off the id, spawns its worker."
+      summary "The engine: a tick dispatches any ready gate its flag opens, then claims one ready ticket, derives its branch off the id, spawns its worker."
       link https://github.com/Londelo/spider-factory/blob/main/CLI/src/beads-loop/index.sh "Source — CLI/src/beads-loop/index.sh, the tick and the run"
       link https://github.com/Londelo/spider-factory/tree/main/CLI/src/beads-loop "Source — the whole CLI/src/beads-loop/ directory, the ten files"
       link https://github.com/Londelo/spider-factory/blob/main/CLI/utils/console.sh "Source — CLI/utils/console.sh, the run's terminal lines"
@@ -54,7 +56,15 @@ model {
 
     agentMap = noteDoc "The AGENT map — the only label→worker binding" {
       summary "The seven labels that dispatch, each bound to one worker; nothing else picks a worker."
-      link https://github.com/Londelo/spider-factory/blob/main/CLI/src/beads-loop/index.sh#L21-L31 "Source — beads-loop/index.sh lines 21–31, the AGENT map and the lead agent's name"
+      link https://github.com/Londelo/spider-factory/blob/main/CLI/src/beads-loop/index.sh#L21-L33 "Source — beads-loop/index.sh lines 21–33, the AGENT map and the two labels beside it"
+    }
+
+    holdLabels = noteDoc "bypass and unwired — the two labels that are not a worker" {
+      summary "Two labels the AGENT map deliberately does not hold: `bypass` the loop closes on the spot, `unwired` it never reaches at all."
+      link https://github.com/Londelo/spider-factory/blob/main/CLI/src/beads-loop/claim.sh#L51-L67 "Source — beads-loop/claim.sh lines 51–67, claimIsBypassed and closeBypassedClaim"
+      link https://github.com/Londelo/spider-factory/blob/main/CLI/src/beads-loop/claim.sh#L29-L35 "Source — beads-loop/claim.sh lines 29–35, readClaimFromFrontier: the task-side exclusion"
+      link https://github.com/Londelo/spider-factory/blob/main/CLI/src/beads-loop/gates.sh#L6-L9 "Source — beads-loop/gates.sh lines 6–9, readyGates: the gate-side exclusion"
+      link https://github.com/Londelo/spider-factory/blob/main/CLI/src/tower/index.sh#L56-L58 "Source — CLI/src/tower/index.sh lines 56–58, readyTicketIds: the picture's exclusion"
     }
 
     hookFields = knobPanel "SF_* — the nine log fields the Stop hook fills itself" {
@@ -64,9 +74,9 @@ model {
     }
 
     claim = cliTool "bd ready --claim — the hand that takes one ticket" {
-      summary "bd ready --claim — takes one unblocked ticket atomically and starts its five-minute lease."
+      summary "bd ready --claim --exclude-label unwired — takes one unblocked ticket atomically and starts its five-minute lease."
       link https://github.com/Londelo/spider-factory/blob/main/CLI/src/beads-loop/claim.sh "Source — CLI/src/beads-loop/claim.sh, the frontier and the guards"
-      link https://github.com/Londelo/spider-factory/blob/main/CLI/src/beads-loop/gates.sh#L13-L47 "Source — CLI/src/beads-loop/gates.sh lines 13–47, dispatchOneGate: the claim made by status"
+      link https://github.com/Londelo/spider-factory/blob/main/CLI/src/beads-loop/gates.sh#L13-L51 "Source — CLI/src/beads-loop/gates.sh lines 13–51, dispatchOneGate: the claim made by status"
     }
 
   }  // machine
@@ -76,7 +86,7 @@ model {
     link https://github.com/Londelo/spider-factory/blob/main/CLI/utils/logging.sh "Source — CLI/utils/logging.sh, the one definition of a line"
 
     fClaims = logFile "claims" {
-      summary "Every ticket taken, and the epic branch the first time it is published."
+      summary "Every ticket taken, every peg closed on the spot, and the epic branch the first time it is published."
     }
     fErrors = logFile "errors" {
       summary "Every failure, whoever saw it, and never rate-limited."
@@ -102,52 +112,52 @@ model {
   }
 
   stopHook = hook "worker-stop.sh — the Stop hook, fail-closed" {
-    summary "The closer, registered by each worker agent's own frontmatter: only a session the harness reports `done` may commit, push and close; every other verdict leaves the ticket claimed."
+    summary "The closer, registered by five of the seven worker agents: only a session the harness reports `done` may commit, push and close; every other verdict leaves the ticket claimed."
     link https://github.com/Londelo/spider-factory/blob/main/CLI/src/agent-hooks/worker-stop.sh "Source — CLI/src/agent-hooks/worker-stop.sh"
   }
 
-  overseerAgent = worker "overseer — the reader, never the hand" {
-    summary "`sf overseer`: reads this directory's tower and its run logs and reports back to you, foreground. It has no Write, Edit or Agent tools."
+  overseerAgent = worker "overseer — the generalist beside the tower" {
+    summary "`sf overseer`: reads this directory's tower and its run logs, reports honestly, and hands a fix to the right agent — but only after you say yes to that exact thing."
     description """
 **The file:** `.claude/agents/overseer.md`, run in the **foreground** by `sf overseer` →
-`CLI/src/overseer-agent.sh` → `runForegroundAgent overseer "<launch brief> <your prompt>"`
-(`CLI/utils/spawn.sh`), which proves the agent file exists and then `exec`s the verbatim form
-`$SF_AGENT_LAUNCH_COMMAND --agent overseer "<launch brief> <your prompt>"`. **No `--bg`, no `-n`, no
-`--disallowedTools`, no permission flag** — the two foreground and background forms differ by `--bg` and the
-session name and nothing else. `requireAgentCommand` checks the first word of the plain `SF_AGENT_COMMAND` on
-`PATH` first, and the `exec` means there is no after: the file check is the whole proof this engine can have.
-Foreground is the whole difference from a worker — a worker is spawned `--bg` with nobody watching and reports
-through the log; the overseer talks back to you and can still stop and ask.
+`CLI/src/overseer-agent.sh` → `runForegroundAgent overseer "<your prompt>"` (`CLI/utils/spawn.sh`), which proves
+the agent file exists and then `exec`s the verbatim form
+`$SF_AGENT_LAUNCH_COMMAND --agent overseer "<your prompt>"`. **No `--bg`, no `-n`, no `--disallowedTools`, no
+permission flag** — the two foreground and background forms differ by `--bg` and the session name and nothing
+else. `requireAgentCommand` checks the first word of the plain `SF_AGENT_COMMAND` on `PATH` first, and the `exec`
+means there is no after: the file check is the whole proof this engine can have. `runOverseer` passes your prompt
+through **verbatim** — there is no launch brief any more, and nothing is interpolated into it.
 
-**Its job, off its own frontmatter:** *"Reads a beads tower and reports honestly on it: the beads database of the
-directory it was spawned in, plus the `sf loop` log files that directory's runs have left behind."* It knows how a
-tower got where it is — what each plan agent writes, tier by tier, what a gate is, what should be running next —
-which is what lets it tell a real fault from a tier simply waiting on a human. **Skill it loads: `bead-read`.**
-Tools: `Read, Grep, Glob, Bash` — **no `Write`, no `Edit`, no `Agent`**, and no `hooks:` block, so a watcher
-ending its session never commits, pushes, opens a PR or parks a ticket.
+**Its job, off its own frontmatter:** *"The generalist beside a beads tower: reads, explains, investigates,
+reports, and hands fixes to the right agent. It changes nothing until the human has said yes to that exact
+thing."* **Tools: `Read, Write, Edit, Grep, Glob, Bash, Agent`** — it may write a file and it may spawn.
+**Skills it preloads:** `bead-tower`, `bead-read`, `bead-create`, `bead-comment`, `outputstyle-breif`.
+**No `hooks:` block**, so a session of its own ending never commits, pushes or closes anything.
 
-**Two of its facts come from the launch brief, never from its own environment.** `runOverseer` interpolates its
-own `SF_LOG_ROOT` and `SF_AGENT_COMMAND` into the prompt — *"the run logs live under `<log root>`, and background
-sessions are listed by `<agent command> agents --json`. Take those two from this brief; never read either off your
-own environment."* — and `overseer.md` writes them as `<log root>` and `<agent command>` throughout. The watcher is
-a session like any other: whatever its shell carries about a run can belong to a different one.
+**What bounds it is permission, not a wall.** Its own file says *"Nothing is forbidden to you"*: reads are free —
+the database, the logs, git, the code, `agents --json` — and **everything that changes state is asked for first**,
+one line naming what and to which ticket, branch or file, then wait. One yes is one thing: permission to close one
+ticket is not permission to close its siblings, and permission to commit is not permission to push. The harness
+permission prompt is the backstop under that rule, never the rule itself.
 
-| Guard | What it stops |
-|---|---|
-| no `Write`, `Edit` or `Agent` tools in its own file | writing a file, or spawning a worker of its own — this is the guard; nothing is denied at the command level |
-| `requireBeadsProject`, then the first word of `SF_AGENT_COMMAND` on `PATH` | running it outside a tower, or with an agent command that does not exist |
-| no `hooks:` frontmatter | a watcher ending its session committing, pushing or closing anything |
+**Its two sources of truth are the beads database of the directory it was spawned in and the log directory** —
+`SF_LOG_ROOT`, one folder per `sf loop` run. When the two disagree it reports the disagreement instead of
+quietly reconciling it. `bead-tower` owns the shape of the tower and the tick-by-tick walk; it reads both there
+rather than restating them. Two things the skill will not tell it and it needs anyway: **gates are hidden from the
+ordinary listings**, so an empty listing is not an empty epic, and **there is no record of a worker that died** —
+no hook fires, so it leaves no line anywhere, and that absence is the thing to look for.
 
-**Where the fix is a mutation, it hands you the command to run** — e.g. `bd update <ticket> --status
-failed-agent`. That is the design, not a limitation: claim, unclaim, close, commit and push belong to the loop and
-its hooks, and a reader that could do them itself would be a second loop nobody dispatched.
+**When a fix needs hands it spawns the one whose row owns that kind of work**, one at a time on a branch since
+they share it, with every fact as a literal in the prompt — that session is not a loop worker, so it closes
+nothing and reports back to the overseer rather than to the tower. Planning stays the human's act; the one round
+it may offer unprompted is a set of bugs nobody filed.
 """
     link https://github.com/Londelo/spider-factory/blob/main/.claude/agents/overseer.md "Source — .claude/agents/overseer.md"
     link https://github.com/Londelo/spider-factory/blob/main/CLI/src/overseer-agent.sh "Source — CLI/src/overseer-agent.sh"
   }
 
   towerView = cliTool "CLI/src/tower/index.sh — the whole database as one tree" {
-    summary "`sf tower`: every ticket of every status as one tree, in the order the loop works them. Two `bd` reads, one jq program, nothing written."
+    summary "`sf tower`: every ticket of every status as one tree, indented by how deep the blocks graph puts it. Two `bd` reads, one jq program, nothing written."
 
     link https://github.com/Londelo/spider-factory/blob/main/CLI/src/tower/index.sh "Source — CLI/src/tower/index.sh"
     link https://github.com/Londelo/spider-factory/blob/main/CLI/src/tower/tower.jq "Source — CLI/src/tower/tower.jq"
@@ -189,7 +199,7 @@ its hooks, and a reader that could do them itself would be a second loop nobody 
   }  // toolbelt
 
   human = human "Human (Brodie)" {
-    summary "Closes the gates and nothing else — until a tier's flag hands that gate to the lead agent."
+    summary "Closes the gates and nothing else — until a gate's flag hands that gate to the lead agent."
   }
 
   // ═════════════════════════════════════════════════════════════════════════════
@@ -197,293 +207,345 @@ its hooks, and a reader that could do them itself would be a second loop nobody 
   // ═════════════════════════════════════════════════════════════════════════════
 
   workers = layer "The workers" {
-    summary "The seven workers: six are reached by a label, the seventh — the lead — only by a gate."
+    summary "The seven workers: six are reached by a label, the seventh — the lead — only by a gate. Five of the seven register the Stop hook."
     engineer = worker "engineer" {
       summary "Business logic, endpoints, hooks, types, error factories; never tests, JSX or CSS."
       description """
-**Label `backend-logic` → `engineer`.** Head of every feature's linked line: its commit is what the micro tests and
+**Label `backend-logic` → `engineer`.** Head of every feature's linked line: its commit is what the unit tests and
 then the UI are built against.
 
-**Job, from `.claude/agents/engineer.md`:** "Writes clean, maintainable business logic, backend endpoints, React
-hooks, type guards, error factories, and pipelines. Follows the FP+imperative paradigm and project coding standards.
-Never writes tests, JSX, or CSS."
+**Job, from `.claude/agents/engineer.md`:** "Writes business logic, backend endpoints, React hooks, type guards,
+error factories, and pipelines. Follows the FP+imperative paradigm and project coding standards. Never writes
+tests, JSX, or CSS."
 
-**Skills it preloads:** `bead-read`, `bead-comment`, `standards-coding`, `standards-errors`,
-`standards-file-organization`, `standards-naming`. **Tools:** `Read, Write, Edit, Bash, Grep, Glob`.
+**Skills it preloads:** `bead-read`, `bead-comment`, `bead-lease`, `bead-never-close`, `standards-coding`,
+`standards-errors`, `standards-file-organization`, `standards-naming`.
+**Tools:** `Read, Write, Edit, Bash, Grep, Glob`. **Registers `sf hook stop` on its own `Stop` event.**
 Contract, report section and `## Commit As You Go` are in that same file — see the workers layer.
 """
       link https://github.com/Londelo/spider-factory/blob/main/.claude/agents/engineer.md "Source — .claude/agents/engineer.md"
     }
     testerUnit = worker "tester-unit" {
-      summary "Micro tier: one back-end function alone — every branch, boundary and error it throws."
+      summary "One back-end function alone, exhaustively — every branch, boundary, error and edge case."
       description """
-**Label `unit-tests` → `tester-unit` — the micro tier.** Second in the linked line, behind the back-end ticket it
-tests.
+**Label `unit-tests` → `tester-unit`.** Sits **immediately behind the `backend-logic` ticket it tests**, with
+nothing between them: the test is proving a function that was just written.
 
-**Job, from `.claude/agents/tester-unit.md`:** "The micro tier of the test system: tests one BACK-END function at a
-time, alone, and inside that function it is exhaustive — every branch, every boundary, every error it can throw,
-every edge case. Owns the input matrix and nothing above it. Back-end only: it never touches components — the UI is
-proved by the feature tier." Framework-agnostic by design: it decides **what** to cover, the loaded framework skill
-supplies the **how**. Never writes wiring, composition, browser or journey tests, and never writes production code.
+**Job, from `.claude/agents/tester-unit.md`:** "Writes unit tests for one back-end function at a time, exhaustively
+— every branch, boundary, error, and edge case. Never writes production code." It owns the input matrix and nothing
+above it, and it is back-end only — a component has no ticket here, and the page is proved by the feature tests
+above it. Framework-agnostic by design: it decides **what** to cover, the loaded framework skill supplies the
+**how**.
 
-**Skills it preloads:** the six the engineer carries, plus `framework-jest`. **Tools:** `Read, Write, Edit, Bash,
-Grep, Glob`.
+**Skills it preloads:** the eight the engineer carries, plus `framework-jest`.
+**Tools:** `Read, Write, Edit, Bash, Grep, Glob`. **Registers `sf hook stop` on its own `Stop` event.**
 """
       link https://github.com/Londelo/spider-factory/blob/main/.claude/agents/tester-unit.md "Source — .claude/agents/tester-unit.md"
     }
     frontend = worker "frontend" {
-      summary "Components, layout and styling, last in the line against functions already proved."
+      summary "Components, layout and styling, built against functions already proved."
       description """
-**Label `frontend-ui` → `frontend`.** Last of the three in the linked line, built against functions already proved;
-its landing is what unblocks the feature's composition test.
+**Label `frontend-ui` → `frontend`.** Built against functions already proved; its landing is what unblocks the
+feature's composition test.
 
-**Job, from `.claude/agents/frontend.md`:** "Builds UI components, layouts, and styling. Manages the shared component
-system and design tokens. Never writes business logic, API endpoints, or tests."
+**Job, from `.claude/agents/frontend.md`:** "Builds UI components, layouts, and styling. Manages the shared
+component system and design tokens. Never writes business logic, API endpoints, or tests."
 
-**Skills it preloads:** `bead-read`, `bead-comment`, `standards-coding`, `standards-errors`,
-`standards-file-organization`, `standards-naming`. **Tools:** `Read, Write, Edit, Bash, Grep, Glob`.
+**Skills it preloads:** `bead-read`, `bead-comment`, `bead-lease`, `bead-never-close`, `standards-coding`,
+`standards-errors`, `standards-file-organization`, `standards-naming`.
+**Tools:** `Read, Write, Edit, Bash, Grep, Glob`. **Registers `sf hook stop` on its own `Stop` event.**
 """
       link https://github.com/Londelo/spider-factory/blob/main/.claude/agents/frontend.md "Source — .claude/agents/frontend.md"
     }
     testerFeature = worker "tester-feature" {
-      summary "Composition tier: one feature's pieces proved wired, its errors and successes surfacing."
+      summary "One feature's pieces proved wired, its errors and successes surfacing."
       description """
-**Label `feature-test` → `tester-feature` — the composition tier.** Always `.1` of its feature: the first thing the
-lead agent counts when it proves the tier.
+**Label `feature-test` → `tester-feature`.** Second-to-last in its feature's line: the suite proves nothing until
+the whole line of commits exists.
 
-**Job, from `.claude/agents/tester-feature.md`:** "The middle tier of the test system: proves one feature's pieces
-are actually wired together — the small unit-tested functions and components composed correctly, and every error and
-success the feature encapsulates actually surfaces. Deliberately NOT exhaustive: it never re-runs the unit tier's
-edge-case matrix, and never walks cross-feature journeys (tester-e2e owns those)." Reads its ticket plus what blocks
-it and the gate it blocks, and works that alone; never writes production code.
+**Job, from `.claude/agents/tester-feature.md`:** "Writes feature tests that prove one feature's pieces are wired
+together — its functions and components composed correctly, and every error and success it encapsulates surfaces.
+Never writes production code." Deliberately not exhaustive: it never re-runs the unit tests' edge-case matrix, and
+never walks cross-feature journeys — `tester-e2e` owns those.
 
-**Skills it preloads:** the six the engineer carries, plus `framework-playwright`. **Tools:** `Read, Write, Edit,
-Bash, Grep, Glob`.
+**Skills it preloads:** the eight the engineer carries, plus `framework-playwright`.
+**Tools:** `Read, Write, Edit, Bash, Grep, Glob`. **Registers `sf hook stop` on its own `Stop` event.**
 """
       link https://github.com/Londelo/spider-factory/blob/main/.claude/agents/tester-feature.md "Source — .claude/agents/tester-feature.md"
     }
     testerE2e = worker "tester-e2e" {
-      summary "Broad tier: whole user journeys across features in a real browser on the real stack."
+      summary "Whole user journeys across features in a real browser against the real stack."
       description """
-**Label `epic-e2e-test` → `tester-e2e` — the broad tier.** Always the epic's `.1`: it runs only after every feature
-gate is closed, so it is testing a finished thing.
+**Label `epic-e2e-test` → `tester-e2e`.** The epic's own suite: it waits on the Epic start and on **every feature
+gate of this epic**, so it runs only once the epic branch holds every feature.
 
-**Job, from `.claude/agents/tester-e2e.md`:** "The broad tier of the test system: writes end-to-end tests that walk
-whole user journeys across features in a real browser against the real stack, proving the features play nicely
-together — cross-feature state handoffs, session continuity, and each feature's success and failure surfacing to the
-user. The least verbose tier of the three: one journey per user-visible outcome, never re-testing the unit tier's
-edge cases or the feature tier's wiring." Reads its ticket plus the epic gate, the feature gates and their tiers
-where they apply; never writes production code.
+**Job, from `.claude/agents/tester-e2e.md`:** "Writes end-to-end tests that walk whole user journeys across
+features in a real browser against the real stack. Never writes production code." One journey per user-visible
+outcome, never re-testing the unit tests' edge cases or the feature tests' wiring.
 
-**Skills it preloads:** the six the engineer carries, plus `framework-playwright`. **Tools:** `Read, Write, Edit,
-Bash, Grep, Glob`.
+**Skills it preloads:** the eight the engineer carries, plus `framework-playwright`.
+**Tools:** `Read, Write, Edit, Bash, Grep, Glob`. **Registers `sf hook stop` on its own `Stop` event.**
 """
       link https://github.com/Londelo/spider-factory/blob/main/.claude/agents/tester-e2e.md "Source — .claude/agents/tester-e2e.md"
     }
     reviewAgent = worker "review" {
-      summary "Three questions as PR comments, then every finding handed one at a time to the agent that owns its fix."
+      summary "Three questions as PR comments, then one ticket per finding — filed, wired in front of itself, and unclaimed so the tower brings it back."
       description """
-**Labels `feature-review` and `epic-review` → `review`.** Always `.2` of its feature, and the epic's `.2`.
+**Labels `feature-review` and `epic-review` → `review`.** The **last ticket in its line and the only one pointing
+at its gate**, which is what makes it the mechanism: nothing merges over something it already knew was broken.
 
 **Job, from `.claude/agents/review.md`:** reads its ticket and the tickets around it, reads the diff, maps the whole
 system the change touches, instruments it with trace logs, runs the tests against the instrumented code, then
 answers three questions from first principles — **does the code do what its source of truth demands, do the tests
-actually prove it, is it simple and readable** — posts every finding as its own PR comment, hands each finding once
-to the one agent that owns that kind of fix, and stops there.
+actually prove it, is it simple and readable** — posts every finding as its own PR comment marked **blocker** or
+**nit**, and turns every one of them into a ticket.
 
-**Tools:** `Read, Write, Edit, Grep, Glob, Bash, Skill, Agent` — the only agent file in the tower with `Agent`.
-**No `skills:` key at all**: everything loads on demand at the step that uses it — `bead-read` + `bead-comment` at
-Step 1, the four `standards-*` at Step 6, `pr-comments` at Step 7.
+**Tools:** `Read, Write, Edit, Grep, Glob, Bash, Skill, Agent`. **Skills it preloads:** `bead-tower`, `bead-read`,
+`bead-lease`, `bead-finish`, `outputstyle-breif` — and it loads `bead-comment`, `pr-comments` and the four
+`standards-*` itself, at the step that uses them. **No `hooks:` block: it has no Stop hook and ends its own ticket.**
 
 | Surface | What goes there |
 |---|---|
-| The pull request | **every finding, one comment each**, pinned to the line it belongs to and complete enough to fix from, plus one summary comment with the whole picture |
+| The pull request | **every finding, one comment each**, opened with its mark, pinned to the line it belongs to and complete enough to fix from, plus one summary comment with the whole picture |
 | Its own ticket | its **result**, through `bead-comment` — a different surface from the findings, exactly as every other worker's |
 | Its final message | dies with the session; nothing depends on it |
 
 **It writes nothing that lands.** Files no tickets, **creates no files at all**, runs no `git add` / `git commit` /
-`git push`. Its only writes are Step 4's trace logs, into files that already exist — and because `sf commit` runs
-`git add -A`, anything left there would ride onto the branch it is judging, so it **strips them back out and proves
-it with `git status`** before stopping.
+`git push`. Its only writes are Step 4's trace logs, into files that already exist — and because the fixers land on
+this same branch, it throws the whole tree away **once, before the first spawn**: `git restore .`, `git clean -fd`,
+then `git status --porcelain`, read and see it empty. Those two commands are safe at that one moment and
+destructive anywhere else in the job.
 
 **Base and branch.** Branch = `git branch --show-current`, the only thing it trusts — never its own environment,
 which the shared daemon froze at the run's first spawn and which can name another worker's branch. Base = the **epic
-gate's** `branch` metadata, read off `<repo>-epic-<uuid>-0` with `bd show --json`; `main` when its own hierarchy
-starts at `0`. **An empty `git diff --stat` is a finding, never a pass** — either the base resolved wrong or the
-branch holds nothing; it says which and stops.
+gate's** `branch` metadata, read off `<repo>-epic-<uuid>-0`; `main` when its own hierarchy starts at `0`. **An empty
+`git diff --stat` is a finding, never a pass** — either the base resolved wrong or the branch holds nothing; it says
+which and stops.
 
-**Step 8 — one round of fixers, then it stops looking.** One fixer per finding, **one at a time**, spawn → wait for
-its report → spawn the next; never two on the branch together, because they share one worktree and step on each
-other's commits. Routing is by **what the fix has to touch**, never by severity nor by which question raised it:
-`engineer` for logic, data, a hook, an endpoint, an error path, or a standard broken in non-UI code · `frontend` for
-a component, JSX, layout, styling, anything the user sees · and for behaviour no test could have failed on, the test
-tier matched to the **depth of the gap** (unit = one back-end function alone, feature = one feature's pieces wired,
-e2e = a journey across features), one tier down when the depth is unclear. A finding needing both a change and its
-proof is **two spawns**, still in sequence — a fixer never writes what another tier owns. Each fixer arrives knowing
-nothing, so **the finding's own PR comment, pasted verbatim, is the whole brief**, beside only the comment's url, the
-branch, and the review ticket's name; a comment that is not enough to fix from was never a finished finding, and the
-missing detail goes back onto the PR before the spawn. **Every prompt ends with three constraints:** fix this finding
-and nothing beside it · commit it yourself with `sf commit` · touch no ticket. A fixer has no ticket, so its own
-`## Report On The Ticket` stays shut and the hook finds no `reason=dispatched` line for a session the loop never
-spawned — it closes nothing. Each fixer is its own session and its own `Stop` finishes it, so a fixer reporting back
-can never close the review ticket out from under review. Then review re-runs no step, reads no fixer's diff, fixes
-nothing a fixer left broken, and spawns no second round.
+**Step 8 — one defect, one ticket, one spawn, and it fixes nothing itself.** One `plan-task` per finding, **in
+sequence, never together**: each mints its id by counting the tickets that already exist, and two counting at once
+mint the same id twice. Each prompt carries the feature gate and **that finding's comment body verbatim**, and the
+planner writes exactly one row wearing `unwired` — which is why nothing it spawns can race the loop for this branch.
+Routing is the planner's, by **what the fix has to touch**: logic, data, an error path or a non-UI standard →
+`backend-logic` · a component, JSX, layout or styling → `frontend-ui` · a behaviour no test could have failed on →
+the tester at the depth of the gap, one level down when the depth is unclear. A finding needing both a change and
+its proof is **two findings and two spawns**.
 
-**Then it resolves only its own threads** — and only the ones whose fix landed. `pr-comments` is posting-only and
-owns no resolve verb, so these calls live in this agent's own file: GitHub resolves a **thread**, so it reads thread
-ids off `gh api graphql … reviewThreads` then fires `resolveReviewThread`; GitLab resolves a **discussion** with
-`glab api --method PUT …/discussions/<id> -f resolved=true`. A finding whose fixer came back wrong, or came back
-saying it was not a defect, stays **open** — an open thread is the human's signal. Never approves, never merges:
-those are the person's, and the `lead` agent's.
+**Then one `plan-dependencies`, once, with all of them and its own ticket named as the one they must all land
+before.** The builder widens to everything sharing their branches and slots each fix into the feature's line, so a
+fix slotted in front of the review becomes its predecessor — **no second edge and no special case**. It strips
+`unwired` last, which is the moment they become real; review never strips one and never writes an edge.
+
+**Then it unclaims its own ticket and stops.** It never waits and never polls: beads holds a blocked ticket off the
+frontier and puts it back the moment the last blocker closes, and the loop hands it to a fresh session. When the
+ticket comes back it is in **Step 2 again** — the fixes are part of the work now. **Any blocker, or any test
+failing → Step 8 again**, filing a ticket for every blocker *and* every nit, because a second round for nits alone
+is a round spent on nothing. **Only nits and a green suite → the review is finished**, their threads left open for
+the lead to merge past. **A nit never starts a round of its own.**
+
+**It resolves only the threads whose fix landed and that it re-reviewed clean — which means in its first round it
+resolves nothing.** `pr-comments` is posting-only and owns no resolve verb, so the calls live in this agent's own
+file: GitHub resolves a **thread** (`gh api graphql … reviewThreads`, then `resolveReviewThread`); GitLab resolves
+a **discussion** (`glab api --method PUT …/discussions/<id> -f resolved=true`). A nit, a finding whose ticket is
+still open, and a finding it could not turn into a ticket all stay **open** — an open thread is the human's signal.
+Never approves, never merges.
+
+**Ending it is `bead-finish`, and there is no hook to do it:** blockers filed → comment what it opened, then
+`bd unclaim`; only nits and green → `bd close`; a person owes the answer → **keep the claim**.
 """
       link https://github.com/Londelo/spider-factory/blob/main/.claude/agents/review.md "Source — .claude/agents/review.md"
     }
     leadAgent = worker "lead" {
-      summary "The one worker no label reaches: stands on a gate, proves the tier, merges the branch through the forge."
+      summary "The one worker no label reaches: stands on a gate, proves it, merges through the forge — or sends trouble back to the review and releases the gate."
       description """
 **No label reaches this agent — a gate does.** `leadAgentName=\"lead\"` sits beside the `AGENT` map, not inside
-it: the loop spawns the lead only from `dispatchOneGate`, for a ready gate whose tier flag is on, with the identity
-`agent=lead label=gate:<tier>` and the session name `lead:<gate>`. Everything below it is already committed, pushed,
+it: the loop spawns the lead only from `dispatchOneGate`, for a ready gate whose flag is on, with the identity
+`agent=lead label=gate:<kind>` and the session name `lead:<gate>`. Everything below it is already committed, pushed,
 reviewed and closed; its whole job is to find out whether any of that is a lie.
 
-**Job, from `.claude/agents/lead.md`:** "Closes a gate. Runs on a feature gate or the epic gate and proves the tier
-it stands for — every ticket under the gate closed, the review run and its findings fixed on the branch, the
-project's own tests green, the pull request's pipeline green — then merges that branch's pull request into its
-target. Writes no code and no tests; it resolves conflicts only where the target moved under the branch. Never
-merges by hand, never pushes a merge of its own making into the target."
+**Job, from `.claude/agents/lead.md`:** "Closes a gate: proves everything under it — tickets closed, review findings
+fixed, tests and pipeline green — then merges that branch's pull request into its target. Writes no code and no
+tests; when anything is broken it reopens the gate's review, hands it the findings, and releases the gate to come
+back."
 
-**Skills it preloads:** `bead-read`, `bead-comment` — nothing else. **Tools:** `Read, Write, Edit, Grep, Glob, Bash`.
+**Skills it preloads:** `bead-tower`, `bead-read`, `bead-comment`, `bead-lease`, `bead-finish`,
+`outputstyle-breif`. **Tools:** `Read, Write, Edit, Grep, Glob, Bash`. **No `hooks:` block — it has no Stop hook
+and ends its own gate.**
 
-**A closed ticket is a claim, not a fact.** Proof is four checks, each read out with its numbers: every ticket that
-blocks the gate is closed · this tier's review actually reviewed and every finding is answered on the branch · the
-project's own test command exits `0` **with a count above zero** (the epic tier runs the end-to-end command too) ·
-the PR's pipeline is green, where queued and skipped are **not** green. Any one failing → it says *this gate is not
-proved*, comments the gate naming what is missing, and stops: the gate stays claimed and a human is told why.
+**A closed ticket is a claim, not a fact.** Proof is four checks, each read out with its numbers: every ticket whose
+**id** names this gate is closed (the Feature start among them — the loop closed it itself and spawned nothing) ·
+this gate's review actually reviewed, and every **blocker** it marked is answered on the branch · the project's own
+test command exits `0` **with a count above zero** (on the epic gate the end-to-end command runs too) · the PR's
+pipeline is green, where queued and skipped are **not** green. **An open `nit` thread never stops it** — the review
+files no ticket for a nit and nobody will, so a gate waiting on one would wait forever; it names them in the report
+and merges.
 
-**Step 8 is the report, and it goes on the gate** — one line per ticket in the tier, the test command with its count,
-each pipeline check, each review finding and how it was answered, the merge with its result — filed through
-`bead-comment` before it stops, because the final message dies with the session and the gate is the only thing the
-person closing it can still read.
+**When something turns out broken it does not ask a person. It sends it back to the review.** It comments the
+findings on **the gate's own review ticket** — that session has none of its context and the comment is the whole
+brief it gets — then reopens that ticket, which is what puts the gate back off the frontier, then puts the gate back
+to `open` **by a status write**, because `bd unclaim` fails on a gate: it is claimed by status and never assigned.
+The chain runs itself from there and the lead waits for none of it. **It files no ticket and spawns nobody.**
 
-**Merge, and only now** — `gh pr merge` / `glab mr merge` on that branch's PR into its **`prTarget`**, which Step 1
-derived off the gate's own id: the epic gate's `branch`, or `main` when the gate *is* the epic gate. The forge does
-the merge — never a local `git merge` into the target, never a push to the target, never a rebase. Where the target
-moved under the branch it brings the target *into this branch* with one command and no others:
+**Merge, and only when proved** — `gh pr merge` / `glab mr merge` on that branch's PR into its **`prTarget`**, which
+Step 1 derived off the gate's own id: the epic gate's `branch`, or `main` when the gate *is* the epic gate. The forge
+does the merge — never a local `git merge` into the target, never a push to the target, never a rebase. Where the
+target moved under the branch it brings the target *into this branch* with one command and no others:
 `git -c merge.conflictStyle=diff3 merge origin/<prTarget>`. A plain `git merge` hands over two sides with no
 `|||||||` base section showing what the code looked like before either side touched it, and that base is the only
 legitimate way to choose between two sides; the setting is asked for **on the command line, never written into
 anyone's config**. A test file in that conflict is **spliced, never chosen** — union of the cases, both sides kept,
 and where both assert they are made to agree by fixing the code, never by silencing an assertion: a test weakened to
 end a conflict makes everything above the gate a lie. The resolution goes through `sf commit` and a push, so the PR
-carries it and the pipeline re-runs. Never closes, reopens, unclaims or reclaims a ticket — `bd close` would end the
-hook before it ever ran.
+carries it and the pipeline re-runs.
+
+**Step 8 is the report and the ending, and `bead-finish` owns which:** proved → close the gate · trouble → reopen
+the review and release the gate · only a person can move it → **keep the claim and ask**, and never release a gate
+you are waiting on a person for.
 """
       link https://github.com/Londelo/spider-factory/blob/main/.claude/agents/lead.md "Source — .claude/agents/lead.md"
     }
   }
 
   planAgents = layer "The plan agents (outside the tower)" {
-    summary "The judgments the machine never makes: what the epic is, what a feature is, the order in one."
+    summary "Four agents, and the chain runs top-down: three write rows and wire nothing, the fourth writes every edge and releases the tower."
     planEpic = planner "plan-epic" {
-      summary "A vague idea into exactly one epic gate plus its end-to-end and review tickets."
+      summary "A vague idea into one epic gate plus its Epic start, e2e and review tickets — then it spawns down and wires the whole tower."
       description """
-**Job, from `.claude/agents/plan-epic.md`:** "Conversational epic architect. Turns a vague idea into exactly one epic
-gate plus its e2e and review tickets, through targeted questions and real research."
+**Job, from `.claude/agents/plan-epic.md`:** "Turns a vague idea into one epic gate plus its Epic start, e2e and
+review tickets, through questions and research, then spawns the feature planner and finishes the tower by wiring it."
 
-**Tools:** the widest planner list — `Read, Write, Edit, Bash, Grep, Glob, Skill, TaskCreate, TaskUpdate, TaskList,
-TaskGet, WebSearch, WebFetch, mcp__searxng__*`. It is the only planner that researches a vague idea and writes down
-what it found; the other two carry `Read, Bash, Grep, Glob, Skill` and nothing else. **No `skills:` key** — it loads
-`bead-create` for the row shapes at the moment it writes rows.
+**Tools:** the widest list in the repo — `Read, Write, Edit, Bash, Grep, Glob, Skill, Agent, TaskCreate, TaskUpdate,
+TaskList, TaskGet, WebSearch, WebFetch, mcp__searxng__*`. **Skills it preloads:** `bead-tower`, `bead-read`,
+`bead-create`. It is the only plan agent a person talks to: `sf plan:epic` is the one command that reaches it, and
+`plan-feature` and `plan-task` are spawned by their parent and have no command of their own.
 
 **How it behaves.** `ask 1–2 questions at a time until you understand the *what* → synthesize → show it back, adjust
 → create`, and "the user needs the right questions, not a lecture". Questions live in the task list
 (`TaskCreate` each one the moment it is thought of), never held in its head. Surveyed before creating, so no
 duplicate epic.
 
-**Create in the order they run** — gate first, with its `branch` and nothing else in metadata, then the e2e suite,
-then the review. The gate goes first because it is the only row anywhere that carries a branch name, and both tickets
-below it resolve their git world through it.
+**What it writes:** exactly one epic gate plus **three** tickets, in the order they run — the **Epic start**, a
+`bypass` peg carrying no description of substance, then the `epic-e2e-test` suite, then the `epic-review`. Gate id
+from `create-gate.sh <repo>` (fresh uuid, hierarchy `0`); one key written, `branch: epic/<slug>`, onto the gate
+alone. The three carry **no metadata at all** and take an explicit `--id` from `create-task.sh <repo> <epicGate>`,
+which prints the next number free under that gate. **There is no merge ticket anywhere** and no label for one,
+because the lead agent merges from the gate.
 
-**What it writes:** exactly one epic gate plus `epic-e2e-test` and `epic-review`, and nothing else — **there is no
-merge ticket** at any tier and no label for one, because the lead agent merges from the gate. Gate id from
-`create-gate.sh <repo>` (fresh uuid, hierarchy `0`); one key written, `branch: epic/<slug>`, onto the gate alone. The
-two tickets carry **no metadata at all** and take an explicit `--id` from `create-task.sh <repo> <epicGate> suite` and
-`… review`, so they read `0.1` and `0.2`. The epic's PR aims at `main` — derived, never written, and the one merge in
-the tower that reaches `main`. **Three edges:** suite blocks the gate, review blocks the gate, review waits on the
-suite. Builds the tower and does no work in it.
+**Every row it makes carries `unwired` beside its own label, the epic gate included** — so nothing in the tower is
+on the frontier while it is still being built. **It writes no edge at all**, including the one it might think is
+its own: the review waiting on its e2e suite belongs to `plan-dependencies`.
+
+**Then it hands the tower down and wires it.** It spawns `plan-feature` with the epic id and waits; that planner
+spawns one `plan-task` per feature and waits for those. When every planner has returned it spawns
+`plan-dependencies`, naming the epic and every feature gate under it with its branch, and waits. **Until that runs,
+nothing in the tower is on the frontier** — this is the step that makes the tower real.
 """
       link https://github.com/Londelo/spider-factory/blob/main/.claude/agents/plan-epic.md "Source — .claude/agents/plan-epic.md"
     }
     planFeature = planner "plan-feature" {
-      summary "An epic into complete user-facing flows, each with its own branch, suite and review."
+      summary "An epic into complete user-facing flows — each a gate with its own branch and its Feature start — and names what each needs from its siblings."
       description """
-**Job, from `.claude/agents/plan-feature.md`:** "Breaks an epic into feature-sized features — complete user-facing
-flows — each with its own branch, its own PR, and its feature-test and review tickets, phased by dependency and
-naming the stack. Runs automatically off an epic id, or asks which epic when none is given; **no epic is a valid
-answer**."
+**Job, from `.claude/agents/plan-feature.md`:** "Breaks an epic into features — complete user-facing flows — each
+with its own branch, PR, dependencies, feature-test and review tickets. Spawns one task planner per feature, then
+names every dependency for the agent above it to wire."
 
-**Tools:** `Read, Bash, Grep, Glob, Skill` — no `Write`, no `Edit`: it writes tickets through `bd` and writes no file
-anywhere. **Skills it preloads:** `standards-naming`, `standards-file-organization`.
+**Tools:** `Read, Write, Edit, Bash, Grep, Glob, Skill, Agent`. **Skills it preloads:** `bead-tower`, `bead-read`,
+`bead-create`, `standards-naming`, `standards-file-organization`. Spawned by `plan-epic` with an epic id and
+nothing else; **no epic id, or one that resolves to nothing → `ERROR reason=no-parent-epic` and stop**, because it
+has no one to ask.
 
-**What it writes.** One gate per flow, phased foundations → core → dependent → polish, each with its own
-`feature/<slug>` written onto its gate and nowhere else. Gate id from `create-gate.sh <repo> <epicGateId>`, which
-copies the epic's uuid and numbers the next feature; its `feature-test` and `feature-review` tickets carry **no
-metadata** and take an explicit `--id` from `create-task.sh <repo> <gate> suite|review`, so they read `<n>.1` and
-`<n>.2`. Where a feature's PR merges is never written here — the loop takes the gate's uuid, names the epic gate of
-that tower and reads its `branch`; a feature whose id names no epic gate is not aimed at `main`, it is refused
-(`ERROR reason=no-epic-gate`). **No merge ticket at this tier**: a feature has one branch and its tasks are the
-commits onto it.
+**What it writes.** Per feature, exactly **two** rows — the gate, and the **Feature start**, a `bypass` peg that
+carries no description of substance. Each gate carries its own `feature/<slug>` and nothing else in metadata; gate
+id from `create-gate.sh <repo> <epicGateId>`, which copies the epic's uuid and numbers the next feature. Every row
+wears `unwired`. Then it spawns **one `plan-task` per feature**, each handed that one feature's gate id, and waits
+for all of them — the worker tasks, the suite and the review are `plan-task`'s rows, not its.
 
-**Four edges per feature** — suite blocks the gate, review blocks the gate, review waits on the suite, and **this
-feature's gate blocks the epic's `epic-e2e-test`**, which is what holds the epic tier off the frontier until every
-feature has merged.
+**It owns no edge.** `plan-dependencies` runs above it and writes every `blocks` edge in the tower; it has never
+seen two features' ends together, and one agent who has read the whole tower is the only thing standing between
+two workers and one branch.
+
+**What it does own is what the feature is, and the dependencies are its to name** — it is the only agent that has
+read every feature's brief, and the builder cannot infer a dependency from a ticket it was never told about.
+Features are ordered foundations → core → dependent → polish, and **features are the unit of parallelism**: separate
+features run side by side on their own branches, and the only thing that should stop them is a dependency it can
+name out loud. Never one for tidiness, a preference, or a shared file it could have split.
+
+**Why the peg exists:** the dispatcher honours only the claimed ticket's own edges and never its gate, so a gate can
+never hold its own tickets back. Every prerequisite waits ahead of the Feature start, and because the whole line
+hangs off it, closing the peg releases the feature.
 """
       link https://github.com/Londelo/spider-factory/blob/main/.claude/agents/plan-feature.md "Source — .claude/agents/plan-feature.md"
     }
     planTask = planner "plan-task" {
-      summary "One feature into its tasks, chained one to the next, every one blocking the feature's gate."
+      summary "One feature into its whole line of tickets in build order — or exactly one ticket for one defect handed to it by name. Creates rows and wires nothing."
       description """
-**Job, from `.claude/agents/plan-task.md`:** "Automatically breaks ONE feature into granular worker tasks —
-implementation and micro tests — chained one to the next, each with requirements, edge cases and file paths, every
-one of them blocking the feature's gate. Requires a feature ticket in the prompt and refuses without one." Asks
-nothing, ever — it either has a feature or it refuses.
+**Job, from `.claude/agents/plan-task.md`:** "Writes one feature's run of tickets, or exactly one ticket for one
+defect handed to it by name. Creates rows and wires nothing." Two jobs and the prompt says which; it asks nothing,
+ever — **no feature id, or one that resolves to nothing → `ERROR reason=no-parent-feature`**, and a feature whose
+gate carries no `branch` → `ERROR reason=metadata-missing`.
 
-**Tools:** `Read, Bash, Grep, Glob, Skill` — no `Write`, no `Edit`. **Skills it preloads:** `standards-naming`,
-`standards-file-organization`.
+**Tools:** `Read, Bash, Grep, Glob, Skill` — no `Write`, no `Edit`. **Skills it preloads:** `bead-tower`,
+`bead-read`, `bead-create`, `standards-naming`, `standards-file-organization`.
 
-**What it writes.** One feature → its tasks, **labelled at creation** with `bd create -l <label>`, each created with
-an explicit `--id` from `create-task.sh <repo> <featureGate>` run once per task in chain order, and **no metadata at
-all** — not even a `branch`: the loop reads the uuid off that id and takes both branches off the two gates it names.
-A plan agent never invents a branch below its own tier, and refuses with `ERROR reason=metadata-missing` when the
-feature's gate carries no `branch` of its own. Before writing each ticket it reads that kind's section-by-section
-template — `engineer.md` for `backend-logic`, `frontend.md` for `frontend-ui`, `tester-unit.md` for `unit-tests` —
-three files under `.claude/shared/plan-tasks/` in the **factory checkout** (one of its working directories; its cwd
-stays in the tower, where no template exists, because cwd decides which beads database `bd` reads). If its draft
-disagrees with the template, **the template wins**.
+**The run.** One feature → its whole line: shared types and error factories first, then each back-end function with
+its `unit-tests` ticket **immediately behind it** and nothing between, then the components, then polish — the UI
+last because a page is built against functions that already hold. The **suite is second-to-last and the review
+last**. It owns five labels and nothing else: `backend-logic`, `unit-tests`, `frontend-ui`, `feature-test`,
+`feature-review`. Each row is created with an explicit `--id` from `create-task.sh <repo> <featureGate>` run once
+per ticket, **`unwired` beside its own label**, and **no metadata at all** — not even a `branch`. Before writing
+each ticket it reads that kind's section-by-section template — `engineer.md`, `frontend.md`, `tester-unit.md` under
+`.claude/shared/plan-tasks/` in the **factory checkout** (its cwd stays in the tower, because cwd decides which
+beads database `bd` reads). If its draft disagrees with the template, **the template wins**.
 
-**Two edges per task, and this is the whole job.** `bd dep add "$gate" "$task" --type blocks` plus
-`bd dep add "$task" "$previous" --type blocks`, first task excepted — one linked line, never a fan:
+**One defect, one ticket.** A review hands it a feature gate and one finding, and it writes **exactly one row** for
+that finding and stops — the brief pasted verbatim is its source of truth and it adds nothing to it, except the one
+thing the finding cannot know: the file it lives in. It picks the label by what the fix has to touch, and a finding
+needing both a change and a proof is **two tickets and two of it**, spawned separately.
 
-| Edge | What it enforces |
-|---|---|
-| task → gate | makes the ticket **part of the tier**. That set of blockers *is* the list the lead agent reads when it asks whether the feature is proved |
-| task → the one task before it | orders the build. One predecessor, never two, never "all of the above"; the first waits on nothing and is the only thing the frontier sees when the feature starts |
-| chain tail → `feature-test` | one extra edge, plan-task's own: the suite proves nothing until the whole line of commits exists |
-
-**The hazard on this tier:** a missing edge is doing something worse than nothing. The tier edge is the only thing
-that keeps one feature down to one ready ticket, so two tasks released together are **two workers committing to one
-branch at once** — and a row whose tier edge silently isn't there still runs, is invisible to `bd ready`'s tier list,
-and **the lead agent never counts it: the gate closes over it.** Order inside the line is logic → its tests → the UI:
-shared types and error factories first, then each back-end function with its `unit-tests` ticket immediately behind it
-(so a test never waits on UI it does not test), then components, then polish — the UI last because a page is built
-against functions that already hold, not against a guess at them.
-
-**Not its:** the suite's and review's edges to each other and to the gate (`plan-feature` wired those), the feature's
-branch name (the gate owns it), anything at the epic tier. Refuses outright without a feature in the prompt:
-`ERROR reason=no-parent-feature`. Every ticket verified with a `bd show --json` round trip, `dependencies` among the
-fields checked.
+**It wires nothing, and that is the design.** No edge, ever, by it: it has no awareness that other features exist,
+and an edge written from inside one feature is an edge nobody checked. **Create the rows in the order they should
+run** — that order is its whole contribution to the sequence, and the tiebreak the picture is drawn in.
 """
       link https://github.com/Londelo/spider-factory/blob/main/.claude/agents/plan-task.md "Source — .claude/agents/plan-task.md"
+    }
+    planDependencies = planner "plan-dependencies" {
+      summary "The only agent allowed to write an edge: takes a set of tickets, widens to everything sharing their branches, wires them, then strips unwired."
+      description """
+**Job, from `.claude/agents/plan-dependencies.md`:** "Wires a set of tickets into a standing tower — reads them and
+everything sharing their branches, writes every blocks edge, and releases the whole set to the loop. Creates no
+rows and changes no status."
+
+**Tools:** `Read, Bash, Grep, Glob, Skill` — no `Write`, no `Edit`. **Skills it preloads:** `bead-tower`,
+`bead-read`, `bead-create`. Spawned by `plan-epic` once every planner has returned, and by `review` once per round
+of findings. **The size of the set means nothing to it**: three tickets and forty are the same job. **No ticket id
+in the prompt, or none of them resolves → `ERROR reason=no-tickets` and stop** — wiring half a set is worse than
+wiring none.
+
+**Every ticket it is given is wearing `unwired`, so the loop cannot see any of them** until it strips the label.
+That is the whole point: a tower being rewired is invisible, so nothing runs beside the work of wiring it.
+
+**Widen before you wire.** For every ticket named, derive its gate from its id and read **every ticket whose id
+names that gate** — the whole line, not the three it was handed — then do the same for the epic, and when handed an
+epic, enumerate every feature gate carrying that uuid, because **no read of an epic ever returns its features**.
+Widen until it holds every ticket sharing a branch with anything it was given, and every gate under any epic it was
+given. That set, not the set it was handed, is the graph it wires.
+
+**The floor it cannot cross, whatever the order:** a `unit-tests` ticket sits immediately behind the
+`backend-logic` ticket it tests · the review is the last ticket in its line and **the only one pointing at its
+gate** · the start peg is the head of its line, and the head waits on the peg, never the peg on the head. Every
+ticket waits on **exactly one** predecessor — one linked line, never a fan, because two ready tickets on one branch
+is the failure the whole agent exists to prevent.
+
+**Prove every edge, then release.** Read every edge back in **both** directions, because a reversed edge reads as
+an edge that exists and a ticket with no predecessor is a ticket the loop treats as ready. Then strip `unwired`
+from every ticket it wrote an edge for — **not** the set it was handed, and **not** the widened set it only read —
+one at a time, reading each back to prove the label is gone. Release is the one irreversible thing it does. A
+ticket it could not wire **stays held** and is named in the report; it never releases around a hole.
+
+**It creates no row, changes no status, closes nothing and names no branch.** A mis-labelled, duplicated or already
+closed ticket is a finding it reports, not one it fixes.
+"""
+      link https://github.com/Londelo/spider-factory/blob/main/.claude/agents/plan-dependencies.md "Source — .claude/agents/plan-dependencies.md"
     }
   }
 
@@ -494,7 +556,7 @@ fields checked.
   // ═════════════════════════════════════════════════════════════════════════════
 
   tower = layer "The tower — worked example: one epic, one feature" {
-    summary "A worked example: one epic, one feature, nine tickets named by what they are."
+    summary "A worked example: one epic, one feature, eleven rows named by what they are. Every edge below was written by plan-dependencies."
     epic = gate "Epic gate" {
       summary "The epic gate — the what; closed once after the epic review, by a person or by the lead agent."
       description """
@@ -504,7 +566,7 @@ when `SF_AGENT_EPIC_GATES=1`.
 ```
 id:       box-epic-7f3a9c-0          ← the kind word says epic, the hierarchy 0 says top of the tower
 type:     gate                       (a native beads type — no registration needed)
-labels:   none — a gate carries zero labels, so no label can ever dispatch anything to it
+labels:   none — a gate carries no dispatching label, so no label can ever dispatch anything to it
 branch:   epic/record-box            ← plan-epic's key, and the only key this row carries
 pr:       https://github.com/…/pull/1 ← written by the LOOP, by ensureEpicGatePr
 waits on: the epic review ticket      — an explicit blocked-by edge onto the gate itself
@@ -512,31 +574,50 @@ waits on: the epic review ticket      — an explicit blocked-by edge onto the g
 
 Two things about this row are **derived and never stored**. Its pull request aims at `main`, because the gate
 its own id names is itself — `prTarget` is `main` exactly when the owner is the epic gate. And it is the
-**epic** tier because its id says so: the kind word between the repo and the uuid is `epic`, which is the only
-way the system knows a tier — no edge is walked to work it out.
+**epic** gate because its id says so: the kind word between the repo and the uuid is `epic`, which is the only
+way the system knows that — no edge is walked to work it out.
 
-Every ticket of the tier blocks this gate — that set of blockers **is** the tier, and it is the list the lead
-agent reads when it asks whether the epic is proved. What holds the *next* tier off the frontier is an explicit
-edge onto the gate itself, and the gate stays open until someone verifies it — so the tower stalls here until a
-person, or a lead agent with its tier flag on, closes it. `bd ready` never shows a gate: it is structurally
-invisible, so there is nothing to exclude, and the loop claims it by status instead.
+**Only the review blocks this gate**, and that is the rule at both altitudes. The gate stays open until someone
+verifies it, so the tower stalls here until a person, or a lead agent with its flag on, closes it. `bd ready` never
+shows a gate: it is structurally invisible, so there is nothing to exclude, and the loop claims it by status
+instead. The lead's own proof is not the edge list but **every ticket whose id names this gate** — the prefix,
+never the graph, so a ticket the builder forgot to wire still belongs here and still gets counted.
 """
+      epicStart = ticket "Epic start" {
+        summary "A bypass peg at the head of the epic: it waits on other epics' gates and nothing else."
+        description """
+```
+title:    Epic start: record box
+id:       box-task-7f3a9c-0.1      ← create-task.sh printed it; <m> is only the next number free
+label:    bypass               → the loop closes it on the spot and spawns nothing
+metadata: none
+depends:  blocked-by other epics' gates — the cross-epic serialisation point, and nothing else
+blocks:   the epic's end-to-end ticket
+```
+**The whole of it is one line:** a peg holding the epics that must finish first, never worked. It carries no
+description of substance, because anything real written into it is a lie about work nobody does. It never appears
+in the branch's history — no worktree, no commit, no pull request — and its whole role lives in the graph.
+
+**Why a peg and not the gate:** the dispatcher honours only the claimed ticket's own edges and never its gate, so
+a gate can never hold back the work under it. The peg is the gate's front door and the gate is its back door.
+"""
+      }
       epicE2e = ticket "epic-e2e-test" {
         summary "Journeys across the whole app in a real browser, once every feature gate has closed."
         description """
 ```
 title:    journeys across the whole app in a real browser
-id:       box-task-7f3a9c-0.1      ← create-task.sh printed it: the epic's suite is always .1
+id:       box-task-7f3a9c-0.2      ← create-task.sh printed it
 label:    epic-e2e-test        → AGENT → tester-e2e
 metadata: none                     ← the loop reads the uuid off this id and lands on the epic gate for both branches
-depends:  blocked-by every feature gate — one edge per feature, written by plan-feature
-blocks:   the epic gate (its tier) and the epic review ticket
+depends:  blocked-by the Epic start, and by every feature gate of this epic — one edge per feature
+blocks:   the epic review ticket
 skill:    framework-playwright
 ```
-**Brief:** state handoffs across the app, session continuity, one success and one failure journey through the
-flow. Never re-test the micro tier's edges or the composition tier's wiring. Nothing is assembled for it: the
-feature branches are already merged into `epic/record-box`, each by the lead agent standing on its own gate,
-which is exactly why this ticket waits on the feature gates and not on a merge row.
+**Brief:** state handoffs across the app, session continuity, one success and one failure journey per feature.
+Never re-test the unit tests' edges or the feature tests' wiring. Nothing is assembled for it: the feature
+branches are already merged into `epic/record-box`, each by the lead agent standing on its own gate, which is
+exactly why this ticket waits on the feature gates and not on a merge row.
 """
       }
       epicReview = ticket "epic-review" {
@@ -544,26 +625,27 @@ which is exactly why this ticket waits on the feature gates and not on a merge r
         description """
 ```
 title:    the three questions over the whole epic
-id:       box-task-7f3a9c-0.2
+id:       box-task-7f3a9c-0.3
 label:    epic-review          → AGENT → review
 metadata: none                 ← same: its id reaches the epic gate, and the epic gate is its own target
 depends:  blocked-by the end-to-end ticket
-blocks:   the epic gate (its tier)
+blocks:   the epic gate — the only thing that does
 ```
 **Brief:** map entry → exit, instrument with trace logs, run the tests against the instrumented code, post
-findings as PR comments. Then the epic gate is verified and closed — by a person, or by the lead agent proving
-the tier and merging `epic/record-box` into `main` through the forge.
+findings as PR comments marked blocker or nit, and turn every one into a ticket. Then the epic gate is verified
+and closed — by a person, or by the lead agent proving the gate and merging `epic/record-box` into `main` through
+the forge.
 """
       }
     }
 
     featA = gate "Feature gate" {
-      summary "One complete flow — a user writes a record and sees it in the box; five tasks, one line."
+      summary "One complete flow — a user writes a record and sees it in the box; a peg and a line of five."
       description """
 ```
 id:       box-feature-7f3a9c-1     ← the kind word says feature; 1 is this feature's number under the epic
 type:     gate
-labels:   none — a gate carries zero labels
+labels:   none — a gate carries no dispatching label
 branch:   feature/add-record           ← plan-feature's key, and the only key this row carries
 pr:       https://github.com/…/pull/2  ← written by the Stop hook onto the ticket that first landed work
 waits on: the feature review ticket
@@ -571,24 +653,40 @@ waits on: the feature review ticket
 
 Again nothing here says where its pull request goes: the loop takes this id's uuid, names
 `box-epic-7f3a9c-0`, reads `epic/record-box` off that epic gate, and uses it as the **`prTarget`**. Nor is there
-any other record of it being a **feature** gate — the kind word in its own id is the whole of the tier test.
-One complete user-facing flow: a user writes a record and sees it in the box. Its five tasks are **one linked
-line, never a fan**, so the frontier can only ever hand out one task per feature and this branch is never
-written by two workers at once. Every one of them blocks this gate, and so do the suite and the review — that
-set of blockers is the tier the lead agent proves before it merges `feature/add-record` into `epic/record-box`
-through the forge, which is what closing this gate means.
+any other record of it being a **feature** gate — the kind word in its own id is the whole of the test.
+One complete user-facing flow: a user writes a record and sees it in the box. Its peg and its five tasks are **one
+linked line, never a fan**, so the frontier can only ever hand out one ticket per feature and this branch is never
+written by two workers at once. **Only the review blocks this gate**, and the lead proves the gate off the ids
+instead — every ticket whose id names it, which is a superset of the edge list.
 """
+      featureStartA = ticket "Feature start" {
+        summary "A bypass peg at the head of the line: every prerequisite waits ahead of it, and closing it releases the feature."
+        description """
+```
+title:    Feature start: add a record
+id:       box-task-7f3a9c-1.1      ← create-task.sh printed it
+label:    bypass               → the loop closes it on the spot and spawns nothing
+metadata: none
+depends:  blocked-by the feature gates this one genuinely needs
+blocks:   the head of this feature's line
+```
+**The whole of it is one line:** a peg holding this feature's dependencies, never worked. The dispatcher honours
+only the claimed ticket's own edges and never its gate, so a gate can never hold its own tickets back and a
+gate-to-gate edge would be a fact the dispatcher cannot see. The peg is how a feature blocks a feature: every
+prerequisite waits ahead of it, and because the whole line hangs off it, closing the peg releases the feature.
+"""
+      }
       backendA = ticket "backend-logic" {
-        summary "validateRecord and saveRecord as pure functions: the first task, and the only one claimable."
+        summary "validateRecord and saveRecord as pure functions: the head of the line, and the first ticket worked."
         description """
 ```
 title:    validateRecord + saveRecord — pure functions
 label:    backend-logic        → AGENT → engineer
 category: backend-logic
-id:       box-task-7f3a9c-1.3      ← create-task.sh printed it; a number is a place, not an order
+id:       box-task-7f3a9c-1.2      ← create-task.sh printed it; a number is a place, not an order
 metadata: none                     ← the loop reads both branches off the gates this id names
-depends:  none — the first task, and the only ticket claimable when the run starts
-blocks:   the feature gate (its tier) and the unit-tests ticket
+depends:  blocked-by the Feature start — its one and only predecessor
+blocks:   the unit-tests ticket
 ```
 **Requirements**
 1. `validateRecord(input): Either<RecordValidationError, Record>` — pure, no mutation
@@ -608,15 +706,15 @@ the live report, the ticket is what outlives the session, and the duty itself is
 title:    exhaustive coverage for validateRecord
 label:    unit-tests           → AGENT → tester-unit
 category: unit-tests
-id:       box-task-7f3a9c-1.4
+id:       box-task-7f3a9c-1.3
 metadata: none
 depends:  blocked-by the back-end ticket — the ticket it tests, its one and only predecessor
-blocks:   the feature gate (its tier) and the front-end ticket
+blocks:   the front-end ticket
 skill:    framework-jest
 ```
 **Cover:** every branch, every boundary (120/121 chars), empty and null input, each error it throws, the empty
 body.
-**Owned elsewhere:** composition wiring (feature tier), components (never here), journeys (epic tier).
+**Owned elsewhere:** composition wiring (the feature tests), components (never here), journeys (the epic suite).
 """
       }
       frontendA = ticket "frontend-ui" {
@@ -626,13 +724,13 @@ body.
 title:    RecordForm + RecordCard against proved functions
 label:    frontend-ui          → AGENT → frontend
 category: frontend-ux          ← the CATEGORY; the LABEL is frontend-ui
-id:       box-task-7f3a9c-1.5
+id:       box-task-7f3a9c-1.4
 metadata: none
 depends:  blocked-by the unit tests ticket
-blocks:   the feature gate (its tier) and the feature's suite — the tail of the chain hands to it
+blocks:   the feature's suite — the tail of the chain hands to it
 ```
 **Brief:** the form, validation feedback surfacing each `RecordValidationError`, the card in the box. Layout and
-styling only — the logic is already proved by the micro tier. This ticket landing is what unblocks `feature-test`.
+styling only — the logic is already proved by the unit tests. This ticket landing is what unblocks `feature-test`.
 """
       }
       featureTestA = ticket "feature-test" {
@@ -642,30 +740,31 @@ styling only — the logic is already proved by the micro tier. This ticket land
 title:    the add-record pieces are wired
 label:    feature-test         → AGENT → tester-feature
 category: feature-test
-id:       box-task-7f3a9c-1.1      ← always .1: a lower number than the tasks it waits on
+id:       box-task-7f3a9c-1.5
 metadata: none
-depends:  blocked-by the front-end ticket — the LAST task; nothing is proved against half a feature
-blocks:   the feature gate (its tier) and the feature's review ticket
+depends:  blocked-by the front-end ticket — second-to-last; nothing is proved against half a feature
+blocks:   the feature's review ticket
 skill:    framework-playwright
 ```
 **Cover:** the composed flow saves a record; each encapsulated error surfaces to the user.
 """
       }
       featureReviewA = ticket "feature-review" {
-        summary "The three questions over feature/add-record; then the human verifies and closes the gate."
+        summary "The three questions over feature/add-record; the last ticket in the line and the only one pointing at the gate."
         description """
 ```
 title:    the three questions over feature/add-record
 label:    feature-review       → AGENT → review
 category: review
-id:       box-task-7f3a9c-1.2
+id:       box-task-7f3a9c-1.6
 metadata: none
 depends:  blocked-by the feature's suite — no review before the suite
-blocks:   the feature gate (its tier)
+blocks:   the feature gate — the only thing that does
 ```
-**Brief:** three questions from first principles, findings as PR comments. Then the feature gate is verified and
-closed — by a person, or by the lead agent proving the tier and merging `feature/add-record` into
-`epic/record-box` with `gh pr merge` / `glab mr merge` on that PR.
+**Brief:** three questions from first principles, findings as PR comments marked blocker or nit. Every finding
+becomes one ticket, wired in front of this one, and this ticket is then unclaimed so beads brings it back when the
+last fix closes. Then the feature gate is verified and closed — by a person, or by the lead agent proving the gate
+and merging `feature/add-record` into `epic/record-box` with `gh pr merge` / `glab mr merge` on that PR.
 """
       }
     }
@@ -691,7 +790,7 @@ closed — by a person, or by the lead agent proving the tier and merging `featu
       }
       gateFlagNotASwitch = alarm "startup: SF_AGENT_<TIER>_GATES=<x> is not a switch" {
         #fatal
-        summary "A gate tier switch is neither 0 nor 1, so the run refuses to guess who closes that tier's gate."
+        summary "A gate switch is neither 0 nor 1, so the run refuses to guess who closes that gate."
       }
       pollUnusable = alarm "startup: SF_POLL_S=<x> is unusable — it must divide 60" {
         #fatal
@@ -719,6 +818,10 @@ closed — by a person, or by the lead agent proving the tier and merging `featu
       summary "Everything the tick can refuse, and whether the ticket stays claimed."
       bdFailure = alarm "ERROR reason=bd-failure exit=N" {
         summary "The claim failed or answered without an id; the tick returns and the next one tries again."
+      }
+      bypassCloseFailed = alarm "ERROR reason=bypass-close-failed" {
+        #leftClaimed
+        summary "A ticket wearing `bypass` would not close, so nothing was dispatched and it stays claimed."
       }
       labelAmbiguous = alarm "ERROR reason=label-ambiguous" {
         #leftClaimed
@@ -830,7 +933,7 @@ closed — by a person, or by the lead agent proving the tier and merging `featu
       }
       prNotFoundGate = alarm "ERROR reason=pr-not-found forge=<f>" {
         #staysClaimed
-        summary "The lead agent stopped on a gate whose branch has no pull request at all — the gate path's own refusal."
+        summary "The hook's gate path: a session on a gate whose branch has no pull request at all. No agent registers the hook on a gate now, so nothing reaches it."
       }
       prNotCreated = alarm "ERROR reason=pr-not-created forge=<f>" {
         #staysClaimed
@@ -856,7 +959,7 @@ closed — by a person, or by the lead agent proving the tier and merging `featu
     }
     towerStalled = waitingLine "reason=tower_stalled waiting=N" {
       #idle
-      summary "Work exists but a blocker holds it off the frontier — usually a gate whose tier is still a person's."
+      summary "Work exists but a blocker holds it off the frontier — usually a gate whose close is still a person's."
     }
     gateUnworkable = waitingLine "reason=gate_unworkable gate=<id> step=<why>" {
       #idle
@@ -875,17 +978,20 @@ closed — by a person, or by the lead agent proving the tier and merging `featu
   // ═══════════════════════════════════════════════════════════════════════════
   // The depends-on edges, as edges of the model rather than of one walkthrough.
   // A static view draws only these; a dynamic view draws only the edges its own
-  // steps create — so the graph view needs them here. The edges that make a TIER
-  // are absent, every one of them: each row blocks its own gate, and a gate is
-  // drawn as the box around its tier's rows, so the engine refuses those edges as
-  // parent-child. The gate's own panel is the list of its blockers.
+  // steps create — so the graph view needs them here. **plan-dependencies writes
+  // every one of them**, and no planner writes an edge at all.
+  // The edges onto a gate are absent, every one of them: a gate is drawn as the
+  // box around its own rows, so the engine refuses those edges as parent-child.
+  // Only the review points at its gate; the gate's own panel is that list.
   // ═══════════════════════════════════════════════════════════════════════════
 
+  tower.featA.featureStartA -[blocks]-> tower.featA.backendA "the peg, then the logic"
   tower.featA.backendA -[blocks]-> tower.featA.unitA "then its tests"
   tower.featA.unitA -[blocks]-> tower.featA.frontendA "then the interface"
   tower.featA.frontendA -[blocks]-> tower.featA.featureTestA "then the suite"
   tower.featA.featureTestA -[blocks]-> tower.featA.featureReviewA "then the review"
 
+  tower.epic.epicStart -[blocks]-> tower.epic.epicE2e "the peg, then the journeys"
   tower.featA -[blocks]-> tower.epic.epicE2e "no journey over an unmerged flow"
   tower.epic.epicE2e -[blocks]-> tower.epic.epicReview "the journeys, then the review"
 }

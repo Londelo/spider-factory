@@ -34,8 +34,9 @@ the engine and by both foreground engines),
 `CLI/uninstall-cli.sh`,
 `CLI/spider-factory.example.env`, `webs/webs.example.yml`, `CLI/src/agent-hooks/worker-stop.sh`
 (one engine like every other one, located by `locateEngines` in `CLI/bin/sf`,
-and registered — by the `hooks:` frontmatter of the seven worker agents, which
-reaches it as `sf hook stop`; there is no hooks.json and no `.claude/settings.json`),
+and registered — by the `hooks:` frontmatter of the five worker agents that have one, which
+reaches it as `sf hook stop`; `review` and `lead` register none and end their own tickets. There is no hooks.json
+and no `.claude/settings.json`),
 `.claude/agents/*`, `.claude/skills/*`.
 
 The layout behind that list: `CLI/src/` holds what `bin/sf` runs plus the concern files under each command,

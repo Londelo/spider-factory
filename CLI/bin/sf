@@ -27,7 +27,7 @@ sf — spider-factory CLI
   sf --help        this text
   sf loop          run the dispatcher over the tower in the current directory
   sf plan:epic     run the epic planner — it plans the features and the tasks under it itself
-  sf overseer      read the tower here and report on it — reads only
+  sf overseer      the generalist beside the tower — reads, explains, and asks before it changes anything
   sf tower         print the whole database as one tree, in the order the loop works it
   sf commit        stage everything here, commit it, push the branch
   sf hook          run the worker's Stop hook — 'sf hook stop' finishes a worker's ticket.
@@ -45,11 +45,11 @@ waits — the whole tower comes out of this one command:
 
   sf plan:epic a record box for my diary entries
 
-`sf overseer` runs the reader in the foreground, over the tower in this directory. It
+`sf overseer` runs the generalist in the foreground, over the tower in this directory. It
 reads the beads database, the run logs under SF_LOG_ROOT and git, and reports: alive or
-not, how far along the tower is, what is wrong. It has no Write, Edit or Agent tools, and
-it never runs the loop or a plan, so where the fix is a mutation
-it hands you the command to run yourself:
+not, how far along the tower is, what is wrong. It can do the mutation too — comment,
+mint a ticket, claim, close, commit, push, spawn an agent — but it changes nothing until
+you have said yes to that exact thing, and one yes is one thing:
 
   sf overseer
   sf overseer why has nothing been claimed for ten minutes

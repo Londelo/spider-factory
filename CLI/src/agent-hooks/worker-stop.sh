@@ -2,8 +2,9 @@
 # worker-stop.sh — the Stop hook that finishes a dispatched worker's ticket: guard, commit through
 # `sf commit`, push, the branch's PR, annotate, close. The Stop event itself is the only signal that a
 # worker finished: a session whose dispatch is on the claims line is authority to land the work
-# (.claude/CLAUDE.md §The dispatcher). Registered as the `Stop` hook in the frontmatter of the seven
-# worker agents, which reaches this file as `sf hook stop`; nothing else calls it. The hook finds its
+# (.claude/CLAUDE.md §The dispatcher). Registered as the `Stop` hook in the frontmatter of the five
+# worker agents, which reaches this file as `sf hook stop`; nothing else calls it. `review` and `lead`
+# carry no hook and end their own tickets. The hook finds its
 # worker by SESSION ID, never by cwd: `claude --bg` hands the worker a pooled process whose environment
 # was frozen by the daemon at its first spawn, and the spawn writes no environment at all, so nothing in
 # this shell says anything about the session it runs for.

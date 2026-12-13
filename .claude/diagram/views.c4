@@ -18,96 +18,128 @@ views {
   // ────────────────────────────────────────────────────────────────────────────
 
   dynamic view index {
-    title "Spider Factory/Walkthrough/1 · The planning phase — a vague idea becomes nine tickets"
+    title "Spider Factory/Walkthrough/1 · The planning phase — a vague idea becomes a standing tower"
 
     include human, planAgents, planAgents.*, beads
-    include tower, tower.epic, tower.epic.epicE2e, tower.epic.epicReview
-    include tower.featA, tower.featA.backendA, tower.featA.unitA, tower.featA.frontendA
-    include tower.featA.featureTestA, tower.featA.featureReviewA
+    include tower, tower.epic, tower.epic.epicStart, tower.epic.epicE2e, tower.epic.epicReview
+    include tower.featA, tower.featA.featureStartA, tower.featA.backendA, tower.featA.unitA
+    include tower.featA.frontendA, tower.featA.featureTestA, tower.featA.featureReviewA
 
-    // ═ ACT I — the planning session: three conversations, and every row they write
+    // ═ ACT I — one conversation, and the chain of planners it spawns. Nobody runs the
+    //   planners below plan-epic by hand: an agent that may only be spawned by its parent
+    //   has no command of its own.
 
-    human -> planAgents.planEpic "a vague idea: I want somewhere to keep my records" {
-      title "You describe the idea; the planner asks questions and settles it"
+    human -> planAgents.planEpic "sf plan:epic · a vague idea: I want somewhere to keep my records" {
+      title "You talk to one planner; it asks questions and settles the what"
     }
 
     planAgents.planEpic -[plans]-> tower.epic "the epic gate — the gate, written first" {
       title "The one row that carries the epic's branch name"
     }
 
+    planAgents.planEpic -[plans]-> tower.epic.epicStart "the Epic start — a bypass peg, never worked" {
+      title "It waits on other epics' gates and nothing else, which is how one epic finishes before another begins"
+    }
+
     planAgents.planEpic -[plans]-> tower.epic.epicE2e "the end-to-end ticket — journeys in a real browser" {
-      title "The broad tier of the test system"
+      title "This epic's own features land here, not on the peg"
     }
 
     planAgents.planEpic -[plans]-> tower.epic.epicReview "the epic review ticket — the three questions" {
-      title "The epic's review — what you wait for before the tier is proved"
+      title "The epic's review — what you wait for before the gate is proved"
     }
 
-    human -> planAgents.planFeature "break the epic into features" {
-      title "One epic in, its features out — this epic needs only one"
+    planAgents.planEpic -> planAgents.planFeature "Epic box-epic-7f3a9c-0. Plan the features of this epic." {
+      title "Spawned, and waited for — it reads the epic out of the database, not out of your conversation"
     }
 
     planAgents.planFeature -[plans]-> tower.featA "the feature gate — the gate, and its branch" {
       title "The one row that carries feature/add-record"
     }
 
-    planAgents.planFeature -[plans]-> tower.featA.featureTestA "the feature's suite — the composition tier" {
-      title "The feature's suite, written before any of its tasks exist"
+    planAgents.planFeature -[plans]-> tower.featA.featureStartA "the Feature start — a bypass peg, never worked" {
+      title "Every prerequisite waits ahead of it, and because the whole line hangs off it, closing it releases the feature"
     }
 
-    planAgents.planFeature -[plans]-> tower.featA.featureReviewA "the feature review ticket — the three questions" {
-      title "The feature's review, over its own branch"
-    }
-
-    human -> planAgents.planTask "break this one feature into tasks" {
-      title "One feature in, its chain of tasks out"
+    planAgents.planFeature -> planAgents.planTask "Feature box-feature-7f3a9c-1. Break this feature into worker tasks." {
+      title "One task planner per feature, spawned and waited for — it has no awareness that siblings exist"
     }
 
     planAgents.planTask -[plans]-> tower.featA.backendA "the back-end ticket — the logic" {
-      title "The head of the chain, and the only row claimable"
+      title "The head of the line, and the first ticket worked"
     }
 
     planAgents.planTask -[plans]-> tower.featA.unitA "the unit tests ticket — its tests, every case" {
-      title "The micro tier follows the back-end row it tests, never a component"
+      title "Immediately behind the back-end row it tests, with nothing between them"
     }
 
     planAgents.planTask -[plans]-> tower.featA.frontendA "the front-end ticket — the interface" {
       title "Built last, against functions already proved"
     }
 
-    // ═ ACT II — the graph they left behind: the edges that run between two rows, the agent
-    //   that wrote each, and the edge every single row has onto its own gate. That last set is
-    //   the tier: nothing else in the database records which gate a row belongs to.
+    planAgents.planTask -[plans]-> tower.featA.featureTestA "the feature's suite — the composition test" {
+      title "Second-to-last: the suite proves nothing until the whole line of commits exists"
+    }
+
+    planAgents.planTask -[plans]-> tower.featA.featureReviewA "the feature review ticket — the three questions" {
+      title "Last in the line, and the only row pointing at its gate"
+    }
+
+    // ═ ACT II — every row above came out wearing `unwired`, so the loop cannot see a
+    //   single one of them. No planner writes an edge. plan-dependencies is the last
+    //   agent to touch the tower, and until it runs nothing is on the frontier.
+
+    planAgents.planEpic -> planAgents.planDependencies "Wire this tower. Epic box-epic-7f3a9c-0 — it has 1 feature: box-feature-7f3a9c-1, branch feature/add-record." {
+      title "Spawned once every planner has returned, and waited for"
+    }
+
+    planAgents.planDependencies -> beads "read them, widen to everything sharing their branches, write every edge" {
+      title "It widens upward too: no read of an epic ever returns its features, so it enumerates them by uuid"
+    }
+
+    // ═ ACT III — the graph it left behind. Every edge below is one it wrote.
+
+    tower.featA.featureStartA -[blocks]-> tower.featA.backendA "the peg, then the logic" {
+      title "Written by plan-dependencies — the head of the line waits on the peg, never the peg on the head"
+    }
 
     tower.featA.backendA -[blocks]-> tower.featA.unitA "the logic, then its tests" {
-      title "Written by plan-task — no test runs against a function nobody has written"
+      title "Written by plan-dependencies — no test runs against a function nobody has written"
     }
 
     tower.featA.unitA -[blocks]-> tower.featA.frontendA "the tests, then the interface" {
-      title "Written by plan-task — the interface is built against functions already proved"
+      title "Written by plan-dependencies — the interface is built against functions already proved"
     }
 
     tower.featA.frontendA -[blocks]-> tower.featA.featureTestA "the last task releases the suite" {
-      title "Written by plan-task — nothing is proved against half a feature"
+      title "Written by plan-dependencies — nothing is proved against half a feature"
     }
 
     tower.featA.featureTestA -[blocks]-> tower.featA.featureReviewA "the suite, then the review" {
-      title "Written by plan-feature — no review before the suite"
+      title "Written by plan-dependencies — no review before the suite"
+    }
+
+    tower.epic.epicStart -[blocks]-> tower.epic.epicE2e "the peg, then the journeys" {
+      title "Written by plan-dependencies — the epic's own features land on the suite, not on the peg"
     }
 
     tower.featA -[blocks]-> tower.epic.epicE2e "no journey over an unmerged flow" {
-      title "Written by plan-feature — the one edge only it can write"
+      title "Written by plan-dependencies — one edge per feature, and it is what holds the epic gate off the frontier"
     }
 
     tower.epic.epicE2e -[blocks]-> tower.epic.epicReview "the journeys, then the review" {
-      title "Written by plan-epic — no review before the journeys"
+      title "Written by plan-dependencies — no review before the journeys"
     }
 
-    // ═ ACT III — the tower is standing, and only one row can be claimed
+    // ═ ACT IV — release: the moment a ticket becomes visible to the loop
 
-    human -> beads "bd list — all nine are in the tower" {
-      title "Nine tickets in the database, and only one can be claimed"
+    planAgents.planDependencies -> beads "strip unwired, one ticket at a time, and read each one back gone" {
+      title "The one irreversible thing it does — and it releases every ticket it wired, not the set it was handed"
       navigateTo theLoop
+    }
+
+    human -> beads "sf tower — the whole tower at once" {
+      title "Eleven rows in the database, and only one can be claimed"
     }
 
     autoLayout LeftRight
@@ -130,6 +162,7 @@ views {
       machine.preflight,
       machine.dispatcher,
       machine.agentMap,
+      machine.holdLabels,
       machine.hookFields,
       machine.claim,
       beads,
@@ -148,6 +181,9 @@ views {
       workers.testerE2e,
       workers.reviewAgent,
       workers.leadAgent,
+      planAgents,
+      planAgents.planTask,
+      planAgents.planDependencies,
       stopHook,
       waiting,
       waiting.towerStalled
@@ -158,7 +194,7 @@ views {
       title "You run the installer yourself — once per machine"
     }
 
-    human -> machine.sfCli "sf · eight commands, each one an engine under CLI/src/" {
+    human -> machine.sfCli "sf · six commands, each one an engine under CLI/src/" {
       title "One command is the whole door in, and it refuses to answer from anywhere but the factory"
     }
 
@@ -182,7 +218,15 @@ views {
     }
 
     machine.dispatcher -> machine.claim "round 1 — take one ticket" {
-      title "Count what is already running, then take one ticket"
+      title "Count what is already running, then take one ticket — the query itself excludes unwired"
+    }
+
+    machine.claim -> machine.holdLabels "a claim wearing bypass — close it, spawn nothing" {
+      title "The peg holds dependencies and is never worked: no worktree, no commit, no pull request"
+    }
+
+    machine.claim -> tower.featA.featureStartA "the Feature start — closed on the spot, logged reason=bypassed" {
+      title "Closing the peg is what releases the head of the line"
     }
 
     machine.claim -> tower.featA.backendA "the back-end ticket" {
@@ -251,10 +295,10 @@ views {
       navigateTo everyFailure
     }
 
-    // ═ ACT III — the same loop, six more tickets, three steps each
+    // ═ ACT III — the same loop, ticket after ticket, three steps each
 
-    machine.dispatcher -> machine.claim "the rounds — six more tickets" {
-      title "What the first loop showed, six more times, said three ways"
+    machine.dispatcher -> machine.claim "the rounds — the rest of the tower" {
+      title "What the first loop showed, repeated: the claim, the label, the worker"
     }
 
     // ── the unit tests ticket — the tests for the back-end logic
@@ -274,7 +318,7 @@ views {
     // ── the front-end ticket — the feature's interface
 
     machine.claim -> tower.featA.frontendA "then we pick up the front-end ticket" {
-      title "The last ticket in the feature's chain"
+      title "The last worker ticket in the feature's line"
     }
 
     tower.featA.frontendA -> workers.frontend "that ticket is handled by the front-end worker" {
@@ -309,13 +353,40 @@ views {
       title "One label, one worker"
     }
 
-    workers.reviewAgent -> tower.featA.featureReviewA "the reviewer reviews the branch, findings on PR 2" {
+    workers.reviewAgent -> tower.featA.featureReviewA "the reviewer reviews the branch, findings on PR 2, each marked blocker or nit" {
       title "What it writes is what you read before closing"
       navigateTo theLogs
     }
 
-    workers.reviewAgent -> workers.engineer "each finding goes once to the agent that owns that kind of fix" {
-      title "One round of fixers, then review stops looking"
+    // ── the review files tickets instead of spawning fixers, and then lets go
+
+    workers.reviewAgent -> planAgents.planTask "one plan-task per finding, in sequence, the comment pasted verbatim" {
+      title "One defect, one ticket, one spawn — and it fixes nothing itself"
+    }
+
+    planAgents.planTask -> beads "one row wearing unwired, and one id on stdout" {
+      title "In sequence, never together: two counting at once mint the same id twice"
+    }
+
+    workers.reviewAgent -> planAgents.planDependencies "Wire these tickets. They all have to land before box-task-7f3a9c-1.6." {
+      title "It widens to everything sharing their branches and slots each fix in front of the review"
+    }
+
+    planAgents.planDependencies -> beads "strip unwired — the moment the fixes become real" {
+      title "Review never strips one and never writes an edge; those two belong to the builder alone"
+    }
+
+    workers.reviewAgent -> beads "unclaim my own ticket and stop — I never wait, and I never poll" {
+      title "Beads holds a blocked ticket off the frontier and puts it back when the last blocker closes"
+      navigateTo index
+    }
+
+    machine.claim -> tower.featA.featureReviewA "the fixes have landed, so beads hands the review ticket back" {
+      title "A fresh session, in Step 2 again — the fixes are part of the work it judges now"
+    }
+
+    machine.claim -> workers.engineer "a blocker's own ticket, claimed like any other and dispatched off its label" {
+      title "The reviewer spawned nobody — the loop claims the row it filed and picks the worker itself"
     }
 
     // ═ ACT IV — the tower stops, and with both switches off only a person can start it again
@@ -332,7 +403,7 @@ views {
     // ═ ACT V — the same gate with its switch on: the loop sends its own worker
 
     machine.knobs -> machine.dispatcher "SF_AGENT_FEATURE_GATES=1" {
-      title "One switch hands one tier to the lead agent"
+      title "One switch hands one gate to the lead agent"
     }
 
     machine.dispatcher -> beads "which gates are ready?" {
@@ -343,7 +414,7 @@ views {
       title "The one worker no label reaches"
     }
 
-    workers.leadAgent -> tower.featA "the lead agent proves the tier" {
+    workers.leadAgent -> tower.featA "the lead agent proves the gate — every ticket its id names, the blockers answered, the tests, the pipeline" {
       title "A closed ticket is a claim, not a fact"
     }
 
@@ -355,18 +426,29 @@ views {
       title "The feature is now in the epic branch"
     }
 
-    workers.leadAgent -> stopHook "stop" {
-      title "The hook closes the gate, and opens no pull request"
+    workers.leadAgent -> beads "close the gate myself — I have no Stop hook, and bead-finish owns how" {
+      title "Proved → close it. Trouble → send it back. Only a person can move it → keep the claim and ask"
+      navigateTo index
+    }
+
+    // ── the same gate, proved badly: the lead sends trouble back instead of asking
+
+    workers.leadAgent -> tower.featA.featureReviewA "comment the findings on the gate's review ticket, then reopen it" {
+      title "That session has none of the lead's context, and the comment is the whole brief it gets"
+    }
+
+    workers.leadAgent -> beads "put the gate back to open by a status write — bd unclaim fails on a gate" {
+      title "The review is open again, so the gate is blocked and stays off the frontier; the chain runs itself"
     }
 
     // ── the end-to-end ticket — the whole flow in a real browser
 
     machine.claim -> tower.epic.epicE2e "then we pick up the end-to-end ticket" {
-      title "The broad tier's single ticket"
+      title "The epic's own suite, and where this epic's features land"
     }
 
     tower.epic.epicE2e -> workers.testerE2e "that ticket is handled by the end-to-end tester" {
-      title "The widest tier"
+      title "Journeys across features, on the real stack"
     }
 
     workers.testerE2e -> tower.epic.epicE2e "the end-to-end tester walks the whole flow in a browser" {
@@ -403,6 +485,8 @@ views {
     title "Spider Factory/Walkthrough/3 · The run log — who writes what, and how to read a tower that is not moving"
 
     include human, machine.dispatcher, beads, workers.engineer, stopHook, overseerAgent, towerView, logRun, logRun.*
+    // The overseer may spawn, so the workers layer is in this view too — but only the one
+    //   it would hand a fix to, never the whole cast.
 
     // ═ ACT I — one directory per run, and one line format that never varies
 
@@ -414,7 +498,7 @@ views {
     // ═ ACT II — the writers, one file each
 
     machine.dispatcher -> logRun.fClaims "CLAIMS" {
-      title "Every ticket taken, every gate taken, and the epic branch published"
+      title "Every ticket taken, every gate taken, every peg closed on the spot, and the epic branch published"
     }
 
     machine.dispatcher -> logRun "and one file per branch, beside the run folders, not inside one" {
@@ -463,11 +547,19 @@ views {
     }
 
     human -> overseerAgent "how's the tower going?" {
-      title "Or ask the reader instead of reading the files yourself"
+      title "Or ask the generalist instead of reading the files yourself"
     }
 
-    overseerAgent -> beads "reads the tower, never writes it" {
-      title "Where the fix is a mutation, it hands you the command"
+    overseerAgent -> beads "reads the tower and the run logs — reads are free, every change is asked for first" {
+      title "One yes is one thing: permission to close one ticket is not permission to close its siblings"
+    }
+
+    human -> overseerAgent "yes — hand that fix to whoever owns it" {
+      title "Nothing is forbidden to it; what governs it is permission, never a tool list"
+    }
+
+    overseerAgent -> workers.engineer "spawn the one whose row owns that kind of work, one at a time" {
+      title "That session is not a loop worker: it closes nothing and reports back to you, not to the tower"
     }
 
     human -> towerView "sf tower · or see the whole tower at once" {
@@ -475,7 +567,7 @@ views {
     }
 
     towerView -> beads "two reads, and the database never notices" {
-      title "The other reader: no logs, no git, no session"
+      title "The other reader: no logs, no git, no session — and a finished epic is counted, not drawn, until --all"
     }
 
     beads -> logRun "and the log is not the state" {
@@ -520,7 +612,7 @@ views {
     }
 
     machine.dispatcher -> alarms.startupAlarms.gateFlagNotASwitch "SF_AGENT_FEATURE_GATES=true is not a switch · exit 1" {
-      title "A gate tier is neither a person's nor a machine's, and the run will not start"
+      title "A gate switch is neither a person's nor a machine's, and the run will not start"
       navigateTo index
     }
 
@@ -557,6 +649,11 @@ views {
 
     machine.dispatcher -> beads "empty claim — check whether blocked work exists" {
       title "An empty claim is two opposite situations"
+      navigateTo index
+    }
+
+    machine.dispatcher -> alarms.tickAlarms.bypassCloseFailed "ERROR reason=bypass-close-failed · LEFT CLAIMED" {
+      title "A peg the loop could not close, so nothing was dispatched and it stays claimed"
       navigateTo index
     }
 
@@ -668,7 +765,7 @@ views {
     }
 
     stopHook -> alarms.stopAlarms.prNotFoundGate "ERROR reason=pr-not-found forge=github" {
-      title "The gate path's own refusal: a gate never opens a PR, so it can only find one"
+      title "The gate path's own refusal — and no agent registers the hook on a gate any more, so nothing reaches it"
     }
 
     stopHook -> alarms.stopAlarms.prNotCreated "ERROR reason=pr-not-created forge=github" {

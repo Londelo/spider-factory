@@ -30,6 +30,7 @@ declare -A AGENT=(
 
 leadAgentName="lead"
 bypassLabel="bypass"
+unwiredLabel="unwired"
 
 declare -A numericSettingEnvName=(
     [maximumParallelWorkers]=SF_MAX_PARALLEL

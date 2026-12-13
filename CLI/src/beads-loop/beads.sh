@@ -33,6 +33,6 @@ numberOfTicketsDoneThisRun() {
 
 nameOfNextReadyTicket() {
     local peekedTicketId
-    peekedTicketId="$(bd ready --json 2>/dev/null | jq -r '.[0].id // empty' 2>/dev/null)"
+    peekedTicketId="$(bd ready --json --exclude-label "$unwiredLabel" 2>/dev/null | jq -r '.[0].id // empty' 2>/dev/null)"
     echo "${peekedTicketId:-(none)}"
 }

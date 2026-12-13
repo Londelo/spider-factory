@@ -54,7 +54,7 @@ USAGE
 }
 
 readyTicketIds() {
-    bd ready --json | jq -c '[ .[].id ]'
+    bd ready --json --exclude-label unwired | jq -c '[ .[].id ]'
 }
 
 edgesAreReadable() {

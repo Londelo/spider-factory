@@ -2,6 +2,8 @@
 # claim.sh — the frontier, the guards a claim must pass, and the waiting line, sourced by beads-loop/index.sh.
 #   A claim that cannot be worked is released or parked, never dispatched on a guess; the state that
 #   carries a claim through the guards — claimJson, ticketId, ticketLabels, matchedLabels — is tick's own.
+#   The hold label is excluded at the query, never checked downstream: every guard here runs after the
+#   claim, so a label checked below would mean claim, release and re-claim on every tick.
 
 waiting() {
     local waitingReason="$1" extraFields="${2-}"
@@ -26,7 +28,7 @@ atDispatchCapacity() {
 
 readClaimFromFrontier() {
     claimExitCode=0
-    claimJson="$(bd ready --claim --json 2>"$logDir/bd-stderr")" || claimExitCode=$?
+    claimJson="$(bd ready --claim --json --exclude-label "$unwiredLabel" 2>"$logDir/bd-stderr")" || claimExitCode=$?
     (( claimExitCode == 0 )) && return 0
     writeLog errors "reason=bd-failure exit=$claimExitCode msg=\"$(lastLineOf "$logDir/bd-stderr")\""
     return 1

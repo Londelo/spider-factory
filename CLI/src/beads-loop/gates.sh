@@ -4,8 +4,8 @@
 #   label reaches: it is spawned for a ready gate whose flag is on, and it merges through the forge.
 
 readyGates() {
-    bd -C "$towerDir" list --include-gates --ready --type gate --limit 0 --json 2>/dev/null \
-        | jq -r '.[].id' 2>/dev/null
+    bd -C "$towerDir" list --include-gates --ready --type gate --limit 0 --json \
+        --exclude-label "$unwiredLabel" 2>/dev/null | jq -r '.[].id' 2>/dev/null
 }
 
 moveGateTo() { bd -C "$towerDir" update "$1" --status "$2" --if-status "$3" >/dev/null 2>&1; }

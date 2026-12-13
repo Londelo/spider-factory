@@ -447,8 +447,10 @@ and why, and run `git status --porcelain` and read it: **nothing at all**.
 **who has to move next?**
 
 - **Blockers filed** → your review is finished and the ticket is not, because the fixes have to land first.
-  That is a decision, not a stall: `bd unclaim <your-ticket>`, say what you opened, and stop. Beads brings
-  it back when the last one closes.
+  That is a decision, not a stall. **Comment on your own ticket first** — what you reviewed, every ticket you
+  filed by id and what each has to do, and the one thing that has to happen before this one can close — then
+  `bd unclaim <your-ticket>` and stop. Beads brings it back when the last one closes, and the session that
+  gets it has none of your context but this comment.
 - **Only nits, suite green** → the ticket is finished too, so `bd close <your-ticket> --reason "…"` after you
   have proved the tree is clean and pushed.
 - **You cannot proceed without a person** — the infrastructure would not boot, the branch resolved to the

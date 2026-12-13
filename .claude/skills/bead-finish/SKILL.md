@@ -40,14 +40,23 @@ and it cannot be completed yet, because something else has to happen first: a ti
 has to land, work you opened that is now somebody else's. That is a **decision you made**, not a state you
 got stuck in, and it is nothing like needing an answer.
 
+**Comment on the ticket first.** Whoever picks it up next is a fresh session with none of your context, and
+the ticket is the only thing it gets. `bead-comment` owns what belongs on a ticket; this is what the comment
+has to carry:
+
+- **what you did** — the work you finished on this ticket before you stopped
+- **what you opened** — every ticket you filed, by id, and what each one has to do
+- **why the ticket is not finished** — the one thing that has to happen before it can be
+
 ```bash
 bd unclaim <ticket>
 ```
 
-That resets the ticket to how it was before you took it — `open`, off the frontier while anything still
-blocks it, and **back on the frontier the moment the last blocker closes**, where the loop picks it up again
-and hands it to a fresh session. **You are not waiting for it.** You unclaim, say what you opened, and stop;
-the ticket comes back on its own when it is ready to be worked.
+That is the whole of reopening it, and it is enough on its own: the claim **is** the status, so unclaiming
+puts the ticket back to `open` and there is no assignee field to clear — `owner` is who created the ticket,
+not who held it, and it does not move. The ticket sits off the frontier while anything still blocks it and
+**comes back onto it the moment the last blocker closes**, where the loop claims it and hands it to a fresh
+session. **You are not waiting for it.** Unclaim, and stop; it returns on its own when it is ready.
 
 **Never `bd close` a ticket you have opened work for.** Closing it releases whatever it was holding back and
 lets the tower move on without the thing you just filed.

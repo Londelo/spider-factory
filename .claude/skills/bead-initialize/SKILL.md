@@ -60,17 +60,24 @@ Epics and features are `-t gate`, and **`gate` is a native beads type** — no r
 `types.custom`, nothing to check. `bd list --help` names it, and `bd gate create` writes one with no
 configuration at all.
 
-`failed-agent` is a **custom status**, and it is what parks a dead worker's ticket. **A person sets it** —
-`bd update <ticket> --status failed-agent` — and nothing else ever does: the only hook in the system is the
-worker's own `Stop` hook, which commits, pushes, closes and stops there. The overseer's job
-when it finds a worker that died quietly is to name the ticket and hand that command to a human to run. An
-unregistered status is refused outright
-(`invalid status "failed-agent"`), so a dead worker's ticket stays `in_progress` — invisible to `bd ready`,
-and **nothing notices**. beads has a reaper, `bd reclaim`, which is exactly what it does: it finds
-`in_progress` issues whose lease expired and puts them back to ready. **Nothing in this system ever runs
-it** — the loop, the hooks and the overseer never call it, and beads does not run it for you. That is why
-the status has to be set by hand: it is the whole of the parking, and nothing parks a ticket that never got
-it.
+`failed-agent` is a **custom status**, and it is what parks a dead worker's ticket. **Nothing in the system
+sets it by itself** — no hook fires, the loop never writes it, and beads never runs its own reaper — so it
+takes a person to move:
+
+```bash
+bd update <ticket> --status failed-agent
+```
+
+The `overseer` is what finds one. A worker that died quietly leaves its ticket `in_progress`, invisible to
+`bd ready` and with no log line anywhere, and the overseer's job is to name that ticket — then it may run
+the command itself, **on the human's yes to that exact thing**. One yes is one thing.
+
+An unregistered status is refused outright
+(`invalid status "failed-agent"`), so a dead worker's ticket stays `in_progress` and **nothing notices**.
+beads has a reaper, `bd reclaim`, which finds `in_progress` issues whose lease expired and puts them back to
+ready. **Nothing in this system ever runs it** — the loop, the hooks and the overseer never call it, and
+beads does not run it for you. That is why the status has to be set at all: it is the whole of the parking,
+and nothing parks a ticket that never got it.
 
 ```bash
 bd config set status.custom "failed-agent:frozen"

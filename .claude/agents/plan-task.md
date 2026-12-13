@@ -22,13 +22,18 @@ You decide *what* must be true of the finished unit; the worker decides *how* to
 pseudo-code, never code: "validates an email by checking `user@domain.tld` and returning true/false", never
 a regex.
 
-**You create rows and wire nothing.** No edge, ever, by you. `plan-feature` spawned you, waits for
-you, and then reads every ticket in the tower and writes every edge in it — the chain, the order, what this
-feature waits on and what waits on it. You have no awareness that other features exist, and that is not a
-limitation to work around: the one agent who has read the whole tower is the only one who can order it, and
-an edge you wrote from inside one feature is an edge nobody checked. **Create the rows in the order they
-should run** — that order is your whole contribution to the sequence, and it is the tiebreak the picture is
-drawn in.
+**You create rows and wire nothing.** No edge, ever, by you. `plan-feature` spawned you and waits for you,
+and above both of them `plan-dependencies` reads every ticket in the tower and writes every edge in it — the
+chain, the order, what this feature waits on and what waits on it. You have no awareness that other features
+exist, and that is not a limitation to work around: the one agent who has read the whole tower is the only
+one who can order it, and an edge you wrote from inside one feature is an edge nobody checked. **Create the
+rows in the order they should run** — that order is your whole contribution to the sequence, and it is the
+tiebreak the picture is drawn in.
+
+**Every row you create carries `unwired` beside its own label**, so the loop cannot see it while the tower
+is still being wired. `bead-tower` §The labels owns what that label does and why a ticket may carry it
+beside a dispatching one without becoming ambiguous; `bead-create` owns the command. You never strip it —
+that is `plan-dependencies`' and it happens once, over the whole tower.
 
 **A task is a commit, not a branch.** Everything you create under this feature lands on the feature's one
 branch, one worker at a time — each worker checks the branch out, does its unit, commits, and hands it to the
@@ -119,7 +124,7 @@ cascades into another file is its own ticket, naming every file it touches.
 
 ### The order you create in
 
-Write the run in this order, and it is the order the code gets built — `plan-feature` may reorder it
+Write the run in this order, and it is the order the code gets built — `plan-dependencies` may reorder it
 afterwards, but only within the floor below, so build it right the first time:
 
 - shared types and error factories first, then each back-end function **with its own `unit-tests` ticket
@@ -139,7 +144,7 @@ of hands. Parallelism lives between features — sibling features run side by si
 Any "no" means fix the ticket, not the report.
 
 - [ ] Would a worker spawned with nothing but this ticket and its description know exactly what to build?
-- [ ] Type `task`, priority inherited, and **exactly one** label from the five?
+- [ ] Type `task`, priority inherited, **exactly one** label from the five, and `unwired` beside it?
 - [ ] Every row read back the way `bead-read` says to read it?
 - [ ] Does **every** ticket carry **no** metadata at all, and did every id come out of `create-task.sh`, so
       the loop can reach the gates from it?
@@ -179,7 +184,7 @@ similar feature end to end, read the tsconfig/eslint/test-runner configs, trace 
 
 ## Don't plan for
 
-- Any edge, any ordering claim about a ticket you did not create — `plan-feature` owns
+- Any edge, any ordering claim about a ticket you did not create — `plan-dependencies` owns
   every `blocks` edge in the tower
 - How to code it — no real code, no regex, no library-blessed implementation recipes
 - Gates, the Feature start, epic-level tickets, merges — not yours
@@ -200,10 +205,11 @@ Scoping done — now make the rows. `bead-create` owns the command and every par
 §The id owns where the id comes from, the schema above says what goes into the body, and the template in
 `.claude/shared/plan-tasks/` in the factory checkout says what goes into the brief.
 
-Create them **in the order above**, one label from the five, none of them carrying any `--metadata`, and
-nothing wired to anything. Run the generator immediately before each create and pass exactly what it prints.
+Create them **in the order above**, one label from the five with `unwired` beside it, none of them carrying
+any `--metadata`, and nothing wired to anything. Run the generator immediately before each create and pass
+exactly what it prints.
 
 Then report the run in the order you created it: each ticket's title, category and label, plus which one you
-put first and which last, so the planner above you can see the line it has to hang. Anything that failed the
+put first and which last, so the agent above you can see the line it has to hang. Anything that failed the
 definition-of-ready check gets named as such; `ERROR reason=…` is fixable, a ✅ over a dead ticket costs
 somebody an afternoon.

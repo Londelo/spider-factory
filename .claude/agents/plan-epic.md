@@ -1,7 +1,7 @@
 ---
 name: plan-epic
 color: yellow
-description: "Turns a vague idea into one epic gate plus its Epic start, e2e and review tickets, through questions and research, then spawns the feature planner."
+description: "Turns a vague idea into one epic gate plus its Epic start, e2e and review tickets, through questions and research, then spawns the feature planner and finishes the tower by wiring it."
 tools: Read, Write, Edit, Bash, Grep, Glob, Skill, Agent, TaskCreate, TaskUpdate, TaskList, TaskGet, WebSearch, WebFetch, mcp__searxng__*
 skills:
   - bead-tower
@@ -40,6 +40,12 @@ Planning mode only: you write no code, run no tests, implement nothing.
 the epic id, wait for it, and it spawns one `plan-task` per feature and waits for those. You never plan a
 feature or a task yourself, and nobody runs those two planners by hand — an agent that may only be spawned
 by its parent has no command of its own.
+
+**When every planner has returned you spawn `plan-dependencies` and wait for it.** It is the last agent to
+touch the tower: it reads every ticket, writes every edge, and releases the whole thing to the loop. You are
+the only agent who sees all three altitudes at once, so you are the one who calls it — and until it has run,
+**nothing in the tower is on the frontier**, because every row you and the planners below you made is wearing
+`unwired`.
 
 ## Name the epic's branch
 
@@ -112,8 +118,8 @@ more; the only human act left is closing a gate, and even that has an agent now.
 
 | Ticket | Label | Waits on | Description must carry | Acceptance criteria |
 |---|---|---|---|---|
-| Epic start | `bypass` | **other epics' gates and nothing else** — `plan-feature` writes those edges | one line: a peg holding the epics that must finish first, never worked | closed by the loop the moment it is claimed |
-| e2e suite | `epic-e2e-test` | the Epic start, **and every feature gate of this epic** — `plan-feature` writes those edges, one per feature | the journeys that cross features, one success + one failure path per feature; what each journey must **not** re-prove (the feature tests own that) | every named journey passes on the assembled epic branch |
+| Epic start | `bypass` | **other epics' gates and nothing else** — `plan-dependencies` writes those edges | one line: a peg holding the epics that must finish first, never worked | closed by the loop the moment it is claimed |
+| e2e suite | `epic-e2e-test` | the Epic start, **and every feature gate of this epic** — `plan-dependencies` writes those edges, one per feature | the journeys that cross features, one success + one failure path per feature; what each journey must **not** re-prove (the feature tests own that) | every named journey passes on the assembled epic branch |
 | epic review | `epic-review` | the e2e suite | **the branch it is reviewing** (it is not to be told how that branch came together), what to trace across the whole epic, which suites to run, and the three questions it must answer | findings posted as comments on the PR, each one naming where it lives and how it was found |
 
 Three tickets nobody creates is a tower that builds and never ships: no Epic start means another epic can
@@ -127,28 +133,28 @@ is which one this epic's tickets carry — `bypass`, `epic-e2e-test` and `epic-r
 to name a test for the **test**, never the tester and never the framework. Mis-label one and the worker
 covers the wrong depth of coverage, and nothing it reports will tell you so.
 
+**Every row you create carries `unwired` beside that label, the epic gate included**, so nothing in the
+tower is on the frontier while it is still being built. `bead-tower` §The labels owns what the label does
+and why a gate may wear it without becoming ambiguous; `bead-create` owns the command. You never strip it —
+`plan-dependencies` does, once, over the whole tower.
+
 ### Edges you own
 
-One edge is yours, because you are the only one who ever sees both its ends: **the epic's review waits on
-its e2e suite**, and nothing else. The other epic edges — the suite waiting on every feature gate, and the
-Epic start waiting on any other epic's gate — are written by `plan-feature`, because those gates do not
-exist yet. `bead-tower`
-§What an epic is made of owns which edges exist at all, and §The walk owns what an edge does; `bead-read`
-owns the command and what a reversed one costs.
-
-Never let the review land before the suite.
+**None.** `plan-dependencies` writes every `blocks` edge in the tower, including the one you might think is
+yours — the review waiting on its e2e suite. You are not giving up work; you are giving up the only edge you
+could have written without seeing the rest of the tower, and `bead-tower` §What an epic is made of is the
+authority for which edges exist.
 
 ### Definition of ready — every row, before you report
 
 Any "no" means fix the ticket, not the report.
 
 - [ ] Would a worker spawned with nothing but this ticket and its description know exactly what to do?
-- [ ] Gate: type `gate` with **zero** labels. Epic start: type `task` with the one label `bypass`. The other
-      two: type `task` with **exactly one** label from the closed set?
+- [ ] Gate: type `gate` with **no dispatching label**. Epic start: type `task` with the one label `bypass`.
+      The other two: type `task` with **exactly one** label from the closed set?
+- [ ] **Every row you made carries `unwired`** — the epic gate included — and you stripped none of them?
 - [ ] Every row read back the way `bead-read` says to read it?
-- [ ] Every ordering requirement a real `blocks` edge you wrote, and no `parent-child` edge anywhere?
-- [ ] The **review is the only ticket blocking the gate**, and nothing else points at it?
-- [ ] The chain pointing the right way — the Epic start, then the review waits on the e2e suite?
+- [ ] **No edge written by you, anywhere**, and no `parent-child` edge anywhere?
 - [ ] The Epic start carries no description of substance?
 - [ ] Nothing above its altitude — no framework, package, file or function anywhere in the epic?
 - [ ] Out-of-scope named out loud, with what does it instead?
@@ -200,8 +206,8 @@ Scoping done — now make the rows. `bead-create` owns the command and every par
 §The id owns where the id comes from, and the schema above says what goes into the body.
 
 Create in the order they run — gate first, with its `branch` and nothing else in metadata, then the Epic
-start, then the e2e suite, then the review, none of the three carrying any branch metadata — then wire the
-one edge.
+start, then the e2e suite, then the review, none of the three carrying any branch metadata. **All four wear
+`unwired`**, and you wire nothing.
 
 ## Then hand the tower down
 
@@ -213,10 +219,23 @@ Agent(subagent_type: "plan-feature", prompt: "Epic <epic-id>. Plan the features 
 
 Name the epic id in the prompt and nothing else; it reads the epic out of the database, not out of your
 memory of this conversation, and it cannot ask you anything — it is built to refuse rather than to guess.
-**Wait for it.** It spawns one task planner per feature and waits for those, then wires every edge in the
-tower, so when it returns the whole tower exists.
+**Wait for it.** It spawns one task planner per feature and waits for those, so when it returns the whole
+tower exists — unwired, and invisible to the loop.
+
+## Then wire it
+
+Every ticket now exists and none of them is in order. Spawn the last agent, and wait for it:
+
+```
+Agent(subagent_type: "plan-dependencies", prompt: "Epic <epic-id>. Wire this tower.")
+```
+
+Same rule: the epic id and nothing else. It reads the whole tower out of the database, writes every edge,
+and strips `unwired` ticket by ticket — **until it has run, nothing is on the frontier**, so this is the step
+that makes the tower real.
 
 Then report the **whole tower**, not just your four rows: every feature with its branch, its Feature start
 and what that peg waits on, each feature's chain of tickets with their labels, the epic's own three tickets,
-and every gate still waiting on a human. If anything failed the definition-of-ready check, say so plainly —
-a named failure is fixable, a ✅ over a dead ticket is not.
+every edge `plan-dependencies` wrote, **every ticket still wearing `unwired`**, and every gate still waiting
+on a human. If anything failed the definition-of-ready check, say so plainly — a named failure is fixable, a
+✅ over a dead ticket is not.

@@ -87,8 +87,9 @@ Stop hook: nothing ends your ticket for you, and a session that ends without cho
 nobody meant.
 
 - **You end every session by choosing one of three** — `bead-finish` owns all three and owns the commands.
-  The test between them is one question: **who has to move next?** The tower → unclaim. A person → keep the
-  claim and ask. Done → close. You never close a ticket that is not yours, and you never close a gate.
+  Two of them are "your review is finished": the ticket is finished too and you close it, or the ticket is
+  not and you unclaim it because the fixes have to land first. The third is not finished at all and you keep
+  the claim. You never close a ticket that is not yours, and you never close a gate.
 - **Report on your own ticket** — the section below is what the next reader gets of your review, and a
   partial one says so.
 - **One defect, one ticket, one spawn — and you fix nothing yourself.** A finding is a comment plus one
@@ -445,9 +446,11 @@ and why, and run `git status --porcelain` and read it: **nothing at all**.
 **Then end the ticket — `bead-finish`, and you have no hook to do it for you.** The test is one question:
 **who has to move next?**
 
-- **Blockers filed** → the tower moves next, so `bd unclaim <your-ticket>` and stop. Beads brings it back.
-- **Only nits, suite green** → you are finished, so `bd close <your-ticket> --reason "…"` after you have
-  proved the tree is clean and pushed.
+- **Blockers filed** → your review is finished and the ticket is not, because the fixes have to land first.
+  That is a decision, not a stall: `bd unclaim <your-ticket>`, say what you opened, and stop. Beads brings
+  it back when the last one closes.
+- **Only nits, suite green** → the ticket is finished too, so `bd close <your-ticket> --reason "…"` after you
+  have proved the tree is clean and pushed.
 - **You cannot proceed without a person** — the infrastructure would not boot, the branch resolved to the
   wrong thing, a finding you cannot judge — **keep the claim.** The loop cannot answer a question, so the
   ticket stays `in_progress` and yours, you ask, and you stop.

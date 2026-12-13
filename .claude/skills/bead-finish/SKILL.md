@@ -8,8 +8,8 @@ description: >
 # Finishing a ticket
 
 **Every session ends by choosing one of three things: close the ticket, unclaim it, or keep the claim and
-ask.** Which one depends on whether the **ticket** is finished, and on whether what is missing is something
-the tower can do or something only a person can say.
+ask.** Two of them are "your work is done" — the difference is whether the **ticket** is done too, and if it
+is not, whether what it needs is something the tower can do or an answer only a person can give.
 
 Getting it wrong is expensive in both directions: unclaiming a ticket that needs a human puts it back in a
 loop that cannot answer, and keeping a claim on a ticket that filed work holds it hostage to a session that
@@ -33,21 +33,24 @@ bd close <ticket> --reason "<what was done>"
 **A close that is refused is not a failure** — see below. Exit `1` with the ticket still `in_progress` means
 something is still blocking it, and that is beads telling you the truth.
 
-## You triggered something → unclaim it and leave it open
+## Your work is done, the ticket's is not → unclaim it and leave it open
 
-You are finished for now, but the ticket is not, and **the tower is the thing that has to move next**: a
-ticket you filed, a fix that has to land before this one can be proved.
+**You are finished.** Not blocked, not waiting, not parked — you did everything you could do for this ticket
+and it cannot be completed yet, because something else has to happen first: a ticket you filed, a fix that
+has to land, work you opened that is now somebody else's. That is a **decision you made**, not a state you
+got stuck in, and it is nothing like needing an answer.
 
 ```bash
 bd unclaim <ticket>
 ```
 
-That puts the ticket back the way it was before you took it — `open`, off the frontier while anything still
-blocks it, and **back on the frontier the moment the last blocker closes**, where the loop picks it up again.
-You do not wait for it. You do not poll. You unclaim, say what you triggered, and stop.
+That resets the ticket to how it was before you took it — `open`, off the frontier while anything still
+blocks it, and **back on the frontier the moment the last blocker closes**, where the loop picks it up again
+and hands it to a fresh session. **You are not waiting for it.** You unclaim, say what you opened, and stop;
+the ticket comes back on its own when it is ready to be worked.
 
-**Never `bd close` a ticket you have triggered work for.** Closing it releases whatever it was holding back
-and lets the tower move on without the thing you just filed.
+**Never `bd close` a ticket you have opened work for.** Closing it releases whatever it was holding back and
+lets the tower move on without the thing you just filed.
 
 ## You need a person → keep the claim and ask
 
@@ -79,12 +82,14 @@ frontier when the blockers close.
 
 | Where you are | Do | What the ticket reads |
 |---|---|---|
-| The work is done and proved | `bd close <ticket> --reason "…"` | `closed` |
-| You triggered something — filed tickets, waiting on a fix | `bd unclaim <ticket>`, say what you triggered, stop | `open`, back on the frontier when its blockers close |
-| You need a person | **keep the claim**, ask the question, stop | `in_progress`, yours, off the frontier |
+| Your work is done and proved | `bd close <ticket> --reason "…"` | `closed` |
+| Your work is done, the ticket's is not — you opened what it needs | `bd unclaim <ticket>`, say what you opened, stop | `open`, back on the frontier when its blockers close |
+| You cannot proceed without a person | **keep the claim**, ask the question, stop | `in_progress`, yours, off the frontier |
 
-**The test between the last two is one question: who has to move next?** The tower → unclaim. A person →
-keep the claim. Everything else about the situation is the same.
+**The test between the last two is one question: who has to move next?** Work the tower can do → unclaim,
+and you are finished with it. An answer only a person can give → keep the claim. **The middle state is not
+a stall** — it is you deciding the ticket is not completable today and having done what makes it
+completable later.
 
 ## What unclaiming does not do
 

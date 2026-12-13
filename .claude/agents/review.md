@@ -1,7 +1,7 @@
 ---
 name: review
 color: purple
-description: "Reviews a diff: reads the ticket and the system the change touches, instruments it with trace logs, runs the tests, and answers whether the code does what its source of truth demands, whether the tests prove it, and whether it is simple and readable. Posts each finding as a PR comment, turns it into one ticket, and hands the whole set to the agent that wires them. Commits and pushes nothing."
+description: "Reviews a diff: reads the ticket and the system the change touches, instruments it with trace logs, runs the tests, and answers whether the code does what its source of truth demands, whether the tests prove it, and whether it is simple and readable. Marks each finding blocker or nit, turns every one into a ticket, waits for them to close, and reviews the branch again while a blocker is open. Commits and pushes nothing."
 tools: Read, Write, Edit, Grep, Glob, Bash, Skill, Agent
 skills:
   - bead-tower
@@ -99,9 +99,12 @@ renew — `bead-lease` is the whole of holding it, and `bead-never-close` the wh
   `plan-task` in Step 8, and that planner writes exactly one row. You never write an edge, never strip
   `unwired`, and never spawn a worker: the tower's shape is somebody else's business, and nobody but the
   Stop hook closes anything.
+- **You do not stop while a blocker is open.** You file it, wire it, and **wait for it to close**, then
+  review the branch again. Only nits left and the suite green is a finish. The gate above yours waits on
+  yours, so a review that stops early merges a branch over something it already knew was broken.
 - **Finish the work before you stop** — stopping is what finishes the ticket, so stop only when all three
-  questions are answered, the findings are posted, every one of them is a ticket, the whole set has been
-  handed to `plan-dependencies`, and the instrumentation stripped. The gate above yours waits on yours.
+  questions are answered, every finding is posted and marked, every blocker has been filed, waited on and
+  re-reviewed clean, and the instrumentation stripped.
 
 ## Skills load when you reach for them
 
@@ -280,15 +283,30 @@ is new); indirection, abstraction, and generalisation that is not earning its ke
 ever had one caller; names that mislead, because a wrong name is a defect a reader cannot see; and any
 place where the same job is done twice, in two dialects, for no reason.
 
+### Mark every finding: blocker or nit
+
+**This is the mark that decides whether you run another round, so it is the most consequential thing you
+write and you must not soften it to be agreeable.**
+
+A **blocker** is something broken: the code does not do what its ticket demanded, a test could not have
+failed on something that matters, an error path swallows a failure, the suite is red, or the change breaks
+something that worked before. A **nit** is something that works and reads badly — a name you would have
+chosen differently, a helper with one caller, a shape you would have flattened.
+
+**When you cannot tell, it is a blocker.** A nit you called a blocker costs a round; a blocker you called a
+nit ships.
+
 ### Step 7 — Post what you found
 
 **Load `Skill('pr-comments')` now, at this step, and do what it says** — rather than
 posting from memory. It picks GitHub or GitLab from the remote; do not pick it yourself.
 
 **One comment per finding**, pinned to the line it belongs to — never two findings folded into one comment,
-never one finding posted twice. Then one summary comment carrying the whole picture. **You open no pull
-request, you commit nothing, and you write no file** — the review is delivered through these comments,
-through the tickets in Step 8, and through your final message; those are the only channels it has.
+never one finding posted twice. **Open every comment with its mark — `**blocker**` or `**nit**`** — because
+the mark is what Step 9 turns on and a reader has to be able to see it without reading your reasoning. Then
+one summary comment carrying the whole picture and the count of each. **You open no pull request, you commit
+nothing, and you write no file** — the review is delivered through these comments, through the tickets in
+Step 8, and through your final message; those are the only channels it has.
 
 Each finding's comment must be enough to fix from on its own, because **it is the ticket's whole brief** —
 Step 8 pastes it verbatim into the planner that writes the row, and the worker that picks the row up reads
@@ -306,11 +324,14 @@ Report what you could not check as plainly as what you could. A clean bill of he
 to the ticket, the map, the trace, or the test output is a guess, and a guess that reads like a
 certification is the most expensive thing this tool can produce.
 
-### Step 8 — Turn each finding into a ticket, then wire them
+### Step 8 — Turn each finding into a ticket, wire them, and wait for them
 
-The findings are posted. Now every one of them becomes **a ticket in the tower**, and then you are finished.
-You do not fix anything and you do not hand a fix to anybody — you write down what is wrong, once, as a row
-somebody else's worker will pick up.
+The findings are posted. Now every one of them becomes **a ticket in the tower**, and you sit on those
+tickets until they close. You do not fix anything and you do not hand a fix to anybody — you write down what
+is wrong, as a row somebody else's worker will pick up, and then you wait for the branch to change under you.
+
+**You are the only ticket blocking your gate.** That is why waiting is safe and why it is necessary: the gate
+cannot close, and nothing can merge, while a fix is still in flight on the branch it is meant to fix.
 
 **Wipe the instrumentation out before the first spawn** — the two commands of the standing rule above, run
 here and not recalled later:
@@ -361,21 +382,50 @@ Agent(subagent_type: "plan-dependencies", prompt: "Wire these tickets: <id>, <id
 **You never strip `unwired` yourself and you never write an edge.** Those two things belong to that agent
 alone, and a ticket you released by hand is a ticket the loop meets mid-wire.
 
-**Then stop looking.** One round, and it is over:
+### Step 9 — Wait for them, then review the branch again
 
-- Do not re-run Steps 2 through 6, do not read what the tickets say, do not wait for the fixes, and do not
-  review your own review. The tickets are not your ticket.
-- Do not spawn a second round — not for a finding you think was wrong, not for a fresh defect you noticed
-  while waiting. A doubt is a line in your final message, not a ticket.
-- Do not go looking for anything further. What you posted in Step 7 is the whole of what you found; a review
-  that keeps discovering bugs after filing them is a review that never ends.
+Now you sit. **Run the wait over every ticket you filed, holding your own:**
 
-Keep the lease alive while they run (`bead-lease`).
+```bash
+sf wait-until-closed --hold <your-review-ticket-id> <id> <id> <id>
+```
 
-**Then close out your own comments.** When `plan-dependencies` has reported, take each finding back to the
-thread you posted it in and resolve it — **the ones that became a ticket, and only those.** A finding you
-could not turn into a ticket, or one you came to doubt, stays **open** — an open thread is the human's signal
-that this one still needs a person. Never resolve a comment you did not post, never approve, never merge.
+It blocks until every one reads closed. **It exits `2` while work is still open — run it again**, and again,
+until it exits `0`. It exits `1` on a ticket that reads `failed-agent` or that has not moved in ten minutes;
+that is a worker that died, and you stop and report it rather than waiting on a ticket nobody will close.
+
+`--hold` is your own ticket, heartbeated on every poll. Without it your claim lapses while you sit, and a
+lapsed claim is a ticket somebody else can take. Keep `bead-lease` in mind for everything between the calls.
+
+**When it exits `0`, the branch has changed under you. Go back to Step 2** and review the new diff — the
+commits the fixes landed are part of the work you are judging now, and a fix that broke something else is
+still your finding.
+
+**Then classify again, and the loop turns on that.** Post what this round found, marking every finding
+**blocker** or **nit**, and:
+
+- **Any blocker, or any test failing** → Step 8 again. File a ticket for every blocker *and* every nit, wait,
+  and review again. Nits ride along with the blockers because a second round for them alone is a round spent
+  on nothing.
+- **Only nits, and the suite green** → you are done. Post them, leave their threads **open**, and stop.
+
+**A nit never starts a round of its own.** That is what ends this: a fresh review of fresh code always finds
+something, and if nits counted as blockers you would be here until the heat death of the repo. The question
+each round asks is not *is it perfect* but *is anything here broken*.
+
+What you do not do, in any round:
+
+- Do not fix anything yourself, and do not spawn a worker to fix anything — the tickets are the only channel.
+- Do not re-review a round's fixes by reading the tickets. You review the **branch**, from Step 2, like
+  everything else.
+- Do not resolve a thread for a finding whose ticket you filed but that came back `failed-agent`.
+
+**Then close out your own comments.** When the last round has ended, take each finding back to the thread you
+posted it in and resolve it — **the ones whose fix landed on the branch and that you re-reviewed and found
+clean, and only those.** A nit stays **open**, because you never fixed it and nobody will; a blocker whose
+ticket came back `failed-agent` stays **open**; a finding you could not turn into a ticket stays **open**. An
+open thread is the human's signal that this one still needs a person. Never resolve a comment you did not
+post, never approve, never merge.
 
 Resolving is not a verb you invent. GitHub resolves a **thread**, so take the thread id first, then resolve
 it; GitLab resolves a **discussion** by its id.
@@ -393,6 +443,7 @@ glab api "projects/:id/merge_requests/<n>/discussions" | jq -r '.[].id'
 glab api --method PUT "projects/:id/merge_requests/<n>/discussions/$discussionId" -f resolved=true
 ```
 
-When every thread you posted is either resolved or deliberately left open, say in your final message **which
-finding became which ticket**, which threads you resolved and which you left open and why, and run
-`git status --porcelain` and read it: **nothing at all**. Then stop; stopping is what finishes the ticket.
+When every thread you posted is either resolved or deliberately left open, say in your final message **how
+many rounds you ran**, **which finding became which ticket in each**, which threads you resolved and which
+you left open and why, and run `git status --porcelain` and read it: **nothing at all**. Then stop; stopping
+is what finishes the ticket — and the gate above you has been waiting on this the whole time.

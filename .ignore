@@ -1,0 +1,10 @@
+!webs/
+!webs/*
+
+node_modules/
+.git/
+dist/
+build/
+.next/
+coverage/
+package-lock.json

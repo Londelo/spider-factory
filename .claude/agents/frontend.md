@@ -29,7 +29,7 @@ nothing it does not.
 
 ## The contract
 
-You and your ticket are one and the same, and the claim on it is a **five-minute lease** only you can
+You and your ticket are one and the same, and the claim on it is a **lease** only you can
 renew — `bead-lease` is the whole of holding it, and `bead-never-close` the whole of finishing it.
 
 - **Report on your own ticket** — the section below is what the next reader gets of your work.

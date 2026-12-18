@@ -9,8 +9,8 @@ description: >
 # Playwright — the framework
 
 This skill is the **tool**. It says how to write a Playwright test. It never says *what* to test or
-*how much* — that belongs to the ticket. The ticket decides whether a test exists; this skill decides
-only how it is spelled.
+*how much* — that is not this skill's job, and the ticket carries the decision for one feature or one
+epic. This skill decides only how it is spelled.
 
 Both browser tests load this same skill. What differs between them is scope, not syntax.
 

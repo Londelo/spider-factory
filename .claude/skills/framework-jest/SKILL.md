@@ -8,9 +8,9 @@ description: >
 # Jest — the framework
 
 This skill is the **tool**. It says how to write a Jest test. It never says *what* to test or *how
-much* to test — that is the ticket's job, and this is the tool for **unit tests**. The feature and e2e
-tests load `framework-playwright`, not this one. When the ticket and the tool disagree, the ticket decides
-whether the test exists at all; this skill decides only how it is spelled.
+much* to test — that is not this skill's job, and the ticket carries the decision for one function. This
+is the tool for **unit tests**; browser tests are a different tool entirely. When the ticket and the tool
+disagree, the ticket decides whether the test exists at all; this skill decides only how it is spelled.
 
 ## Step 0 — Confirm the runner before writing anything
 
@@ -64,18 +64,18 @@ related cases; assert behavior, never private structure.
 
 ## Parameterized cases — `it.each`
 
-The default for any input→output table. It is how "every edge case" stays cheap.
+The default for an input→output table. It is how several genuinely distinct routes stay one block
+instead of five — **not** how a whole edge-case matrix gets written cheaply. Which routes earn a row is
+never this skill's call.
 
 ```typescript
-describe('validateEmail', () => {
+describe('formatCurrency', () => {
   it.each([
-    ['valid email', 'test@example.com', true],
-    ['missing @', 'testexample.com', false],
-    ['missing domain', 'test@', false],
-    ['empty string', '', false],
-    ['null', null, false],
-  ])('handles %s', (_label, email, expected) => {
-    expect(validateEmail(email)).toBe(expected);
+    ['positive amount', 1234, '$12.34'],
+    ['negative amount, which flips the sign', -500, '-$5.00'],
+    ['zero, which takes the zero branch', 0, '$0.00'],
+  ])('formats %s', (_label, cents, expected) => {
+    expect(formatCurrency(cents)).toBe(expected);
   });
 });
 ```

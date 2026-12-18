@@ -9,6 +9,7 @@ skills:
   - bead-create
   - standards-naming
   - standards-file-organization
+  - standards-testing
 ---
 
 # Plan Feature
@@ -24,9 +25,11 @@ Still no components, no functions, no file paths: that is one level down and it'
 Each feature is a **gate**. `bead-tower` §What a feature is made of owns the shape of one — its gate, its
 Feature start, its line of tickets and the edges between them — and it is the authority for all of it.
 
-Per feature you mint exactly two rows — the gate, and the **Feature start**, a peg that holds that feature's
-dependencies and is never worked. Then you spawn one `plan-task` per feature and wait, and when every one has
-come back **you report and stop**.
+Per feature you mint **four** rows: the gate, the **Feature start** (a peg that holds that feature's
+dependencies and is never worked), the **feature-test** ticket, and the **feature-review** ticket. You
+spawn one `plan-task` per feature for the work in between, and when every one has come back you write the
+last two yourself — because the suite proves the flow *you* defined and the review judges the branch *you*
+named — then **you report and stop**.
 
 **You own no edge.** `plan-dependencies` runs above you, once every planner has returned, and it reads the
 whole tower and writes every edge in it: the chain inside each feature, the reorder across features, the
@@ -92,11 +95,12 @@ write exactly what it says:
 and the `blocks` edges each row gets are `bead-tower`, which is the authority for all of it, and you run
 `bead-create`'s generators rather than number anything yourself.
 
-| Field | The feature gate | The Feature start |
-|---|---|---|
-| title | the flow's name — a person judges it whole | `Feature start: <flow name>` |
-| description | the whole feature brief, sections below | one line: a peg holding this feature's dependencies, never worked |
-| acceptance criteria | how the closer knows to close the gate | closed by the loop the moment it is claimed |
+| Field | The feature gate | The Feature start | The feature-test | The feature-review |
+|---|---|---|---|---|
+| title | the flow's name — a person judges it whole | `Feature start: <flow name>` | `Feature-test <flow name>` | `Review <flow name>` |
+| label | none — a gate carries no dispatching label | `bypass` | `feature-test` | `feature-review` |
+| description | the whole feature brief, sections below | one line: a peg holding this feature's dependencies, never worked | the happy-path journeys, named one by one | the branch it reviews, what to trace, which suites to run, the three questions |
+| acceptance criteria | how the closer knows to close the gate | closed by the loop the moment it is claimed | every named journey passes on the feature's own branch | findings posted as comments on the PR, each naming where it lives and how it was found |
 
 The Feature start carries **no description of substance**. It is not a unit of work and nothing is ever
 spawned for it; it exists so that a feature has one ticket to hang its prerequisites on. Anything real you
@@ -141,8 +145,8 @@ for it.
 
 ### Spawning the task planners
 
-Both rows of every feature exist and read back right — now fill them in. Spawn **one `plan-task` per
-feature**, each handed that one feature's gate id, and wait for all of them:
+Both rows of every feature exist and read back right — now fill in the work between them. Spawn **one
+`plan-task` per feature**, each handed that one feature's gate id, and wait for all of them:
 
 ```
 Agent(subagent_type: "plan-task", prompt: "Feature <feature-gate-id>. Break this feature into worker tasks.")
@@ -151,12 +155,27 @@ Agent(subagent_type: "plan-task", prompt: "Feature <feature-gate-id>. Break this
 Name the gate id and nothing else. It cannot ask you anything and is built to refuse rather than to guess;
 it has no awareness that other features exist, so never describe a sibling to it — anything a task needs to
 know about another feature belongs in the gate's brief and in the dependency you name in your report, not in
-its ticket.
+its ticket. It writes the implementation units, their unit tests and the UI, and **nothing else**: the suite
+and the review are yours.
 
-When every one has returned, every ticket of the tower exists: the worker tasks, then that feature's
-**suite**, then its **review** — the suite and the review are `plan-task`'s rows now, not yours. **You are
-not the one who wires them.** `plan-epic` is above you and it calls `plan-dependencies` once every planner
-has returned; you report and stop, and you never strip `unwired` yourself.
+### The suite and the review — your last two rows
+
+When every planner has returned, write them yourself, **in this order**: the feature-test, then the
+feature-review. They are the last two rows of the feature's line, and the order you write them in is the
+order they run.
+
+**The feature-test** carries the feature's **happy-path journeys, named one by one** — the paths this
+feature was built to lead the user down, each with its entry point, its steps, and the outcome the user
+sees. `standards-testing` is already in your head and it owns what a feature test owes: it rules out the
+failure journeys and edge cases that would otherwise double the suite. Say what the ticket must **not**
+re-prove — the unit tests own the routes through a function.
+
+**The feature-review** carries **the branch it reviews** — this feature's `branch` metadata, and never how
+that branch came to be — what to trace across the feature, which suites to run, and the three questions it
+must answer.
+
+**You are not the one who wires them.** `plan-epic` is above you and it calls `plan-dependencies` once every
+planner has returned; you report and stop, and you never strip `unwired` yourself.
 
 ### Reading the tower back
 
@@ -194,14 +213,16 @@ Any "no" means fix the ticket, not the report.
 - [ ] Every row read back the way `bead-read` says to read it, each ticket on its own so no label went
       unchecked?
 - [ ] **No edge written by you, anywhere** — and no `parent-child` edge anywhere?
-- [ ] **One** feature gate per complete user-facing flow, and **one** Feature start per feature — no feature
-      with two, none with none?
+- [ ] **One** feature gate per complete user-facing flow, **one** Feature start, **one** feature-test and
+      **one** feature-review per feature — no feature with two of any, none with none?
+- [ ] Are the feature-test and the feature-review the **last two** rows of the feature's line, in that
+      order, and did the feature-test name its happy-path journeys one by one?
 - [ ] The gate carries the `branch` you named above, unique among its siblings, and nothing else in metadata —
       and no other row of the feature carries any?
 - [ ] Every feature's line is **one line** — no fan, every ticket in it waiting on exactly one predecessor?
 - [ ] Every feature's `## Dependencies` section filled in, and every sibling dependency named out loud in
       your report with a reason — or "none"?
-- [ ] No worker task, suite or review created by your hand — every one of those came from a `plan-task`?
+- [ ] No worker task created by your hand — every one of those came from a `plan-task`, and the suite and the review are the only tickets you wrote?
 - [ ] No duplicate of a sibling that already exists — surveyed the epic's existing gates first, not guessed?
 
 ## Plan for
@@ -211,13 +232,14 @@ Any "no" means fix the ticket, not the report.
 - The stack: which packages, libraries, services, stores — with a reason each
 - Existing code as the pattern to follow, cited by location
 - One Feature start per feature, and every real dependency into it named out loud
+- The feature's happy-path journeys, named one by one, and the branch its review will judge
 - Parallelism called out where two features genuinely don't depend on each other
 - Every feature's `branch` metadata, unique among its siblings and readable on its own
 
 ## Don't plan for
 
-- Decomposing into tasks, components, functions, hooks, types, file paths — `plan-task` owns that, and so
-  does each feature's suite and review
+- Decomposing into tasks, components, functions, hooks, types, file paths — `plan-task` owns that, and
+  the worker tasks are its rows alone
 - Writing any edge at all — `plan-dependencies` owns every `blocks` edge in the tower
 - Implementation instructions, code, signatures, pseudo-code
 - Feature-sized tickets that are actually one component or one function ("create the avatar component")

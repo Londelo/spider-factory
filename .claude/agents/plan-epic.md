@@ -7,6 +7,7 @@ skills:
   - bead-tower
   - bead-read
   - bead-create
+  - standards-testing
 ---
 
 # Plan Epic
@@ -119,12 +120,16 @@ more; the only human act left is closing a gate, and even that has an agent now.
 | Ticket | Label | Waits on | Description must carry | Acceptance criteria |
 |---|---|---|---|---|
 | Epic start | `bypass` | **other epics' gates and nothing else** — `plan-dependencies` writes those edges | one line: a peg holding the epics that must finish first, never worked | closed by the loop the moment it is claimed |
-| e2e suite | `epic-e2e-test` | the Epic start, **and every feature gate of this epic** — `plan-dependencies` writes those edges, one per feature | the journeys that cross features, one success + one failure path per feature; what each journey must **not** re-prove (the feature tests own that) | every named journey passes on the assembled epic branch |
+| e2e suite | `epic-e2e-test` | the Epic start, **and every feature gate of this epic** — `plan-dependencies` writes those edges, one per feature | the **happy-path journeys that cross features**, named one by one — the paths this epic was built to lead the user down; what each journey must **not** re-prove (the feature tests own that) | every named journey passes on the assembled epic branch |
 | epic review | `epic-review` | the e2e suite | **the branch it is reviewing** (it is not to be told how that branch came together), what to trace across the whole epic, which suites to run, and the three questions it must answer | findings posted as comments on the PR, each one naming where it lives and how it was found |
 
 Three tickets nobody creates is a tower that builds and never ships: no Epic start means another epic can
 begin before this one has merged, no review ticket means no reviewer is ever dispatched, and no e2e ticket
 means the assembled stack is never proved.
+
+**`standards-testing` is already in your head, and it owns what an e2e ticket owes** — happy paths
+only, and only the ones the system was built to lead the user down — so the journey list you name is
+that standard's, not your guess at it.
 
 ### Label
 

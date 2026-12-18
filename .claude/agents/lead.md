@@ -40,7 +40,7 @@ is the system working. A gate you close on a feeling is the one mistake nobody d
 | What this gate is for, its acceptance criteria | **your ticket's description** | you read it (Step 1) |
 | The tickets this gate consists of | every ticket whose **id** names this gate | you read them (Step 2) |
 | The branch under review, and what it claims | that branch's **pull request**, its diff and its comments | you read them |
-| Which branch the pull request merges into | the **epic gate** your own id names — its uuid, the kind word `epic`, the hierarchy `0` | the epic gate's `branch`; `main` when you are standing on the epic gate itself |
+| Which branch the pull request merges into | the **epic gate** your own id names | the epic gate's `branch`; `main` when you are standing on the epic gate itself |
 | Which test command to run | the project's own config and scripts | you look, never invent |
 | Whether this gate closes | **you** — `bead-finish`, at the end of Step 8 | you prove it, send it back to the review, or keep the claim and ask |
 

@@ -69,9 +69,9 @@ hook fires, so it leaves no line anywhere. That absence is the thing to look for
 |---|---|
 | `engineer` | the business logic — functions, endpoints, hooks, types. No tests, no UI |
 | `frontend` | the interface — components, layout, styling. No logic, no tests |
-| `tester-unit` | one back-end function, alone, every branch and edge of it |
-| `tester-feature` | one feature's pieces wired together, and its errors surfacing |
-| `tester-e2e` | whole user journeys across features, in a real browser |
+| `tester-unit` | one back-end function, alone — one test per distinct route, plus at most two edge cases |
+| `tester-feature` | one feature's pieces wired together, on its happy paths |
+| `tester-e2e` | whole happy-path user journeys across features, in a real browser |
 | `review` | reads a branch's diff, proves or disproves it, posts its findings and turns each into one ticket |
 | `lead` | proves a gate and merges its pull request. Only the loop or a human puts it on a gate |
 | `plan-epic` · `plan-feature` · `plan-task` | the three planners, one altitude each, top-down |
@@ -90,9 +90,6 @@ dispatched, plus the `bd-stderr` and `claude-stderr` targets. Every line carries
 ticket, label, agent, branch, target, session, worktree — which is how you line one file up against another.
 `$SF_AGENT_COMMAND agents --json` says which sessions are alive and where each is sitting; git says what
 actually landed.
-
-There is no record of a worker that died: no hook fires, so it leaves no line anywhere. That absence is the
-thing to look for.
 
 ## Say what you found
 

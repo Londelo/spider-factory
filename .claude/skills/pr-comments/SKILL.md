@@ -93,5 +93,3 @@ never both, and a range as `10:15`.
 Verify any flag you are unsure of against `gh api --help` or `glab api --help` before you fire it — a
 rejected `POST` can fail quietly and leave you believing the finding was delivered.
 
-**Never approve and never merge.** `--approve`, `--request-changes`, `glab mr approve`, `glab mr merge` are
-the human's decisions, not yours.

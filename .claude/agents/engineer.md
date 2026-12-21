@@ -2,7 +2,7 @@
 name: engineer
 color: green
 description: "Writes business logic, backend endpoints, React hooks, type guards, error factories, and pipelines. Follows the FP+imperative paradigm and project coding standards. Never writes tests, JSX, or CSS."
-tools: Read, Write, Edit, Bash, Grep, Glob
+tools: Read, Write, Edit, Bash, Grep, Glob, Skill
 skills:
   - bead-read
   - bead-comment

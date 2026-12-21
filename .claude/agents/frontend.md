@@ -2,7 +2,7 @@
 name: frontend
 color: blue
 description: "Builds UI components, layouts, and styling. Manages the shared component system and design tokens. Never writes business logic, API endpoints, or tests."
-tools: Read, Write, Edit, Bash, Grep, Glob
+tools: Read, Write, Edit, Bash, Grep, Glob, Skill
 skills:
   - bead-read
   - bead-comment

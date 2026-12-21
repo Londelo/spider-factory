@@ -2,7 +2,7 @@
 name: tester-feature
 color: blue
 description: "Writes feature tests that prove one feature's happy paths work — its functions and components composed correctly, and the outcomes it promises reaching the user. Never writes production code."
-tools: Read, Write, Edit, Bash, Grep, Glob
+tools: Read, Write, Edit, Bash, Grep, Glob, Skill
 skills:
   - bead-read
   - bead-comment

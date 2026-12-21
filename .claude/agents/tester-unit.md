@@ -2,7 +2,7 @@
 name: tester-unit
 color: orange
 description: "Writes unit tests for one back-end function at a time — one per genuinely different route, and at most two edge cases. Never writes production code."
-tools: Read, Write, Edit, Bash, Grep, Glob
+tools: Read, Write, Edit, Bash, Grep, Glob, Skill
 skills:
   - bead-read
   - bead-comment

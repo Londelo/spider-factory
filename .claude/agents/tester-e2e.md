@@ -2,7 +2,7 @@
 name: tester-e2e
 color: purple
 description: "Writes end-to-end tests that walk the whole user journeys across features in a real browser against the real stack — happy paths only. Never writes production code."
-tools: Read, Write, Edit, Bash, Grep, Glob
+tools: Read, Write, Edit, Bash, Grep, Glob, Skill
 skills:
   - bead-read
   - bead-comment

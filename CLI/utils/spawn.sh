@@ -96,15 +96,17 @@ checkBackgroundAgentLoaded() {
 }
 
 spawnBackgroundAgent() {
-    local agentName="$1" workingDir="$2" prompt="$3" spawnFile="$4" sessionName="$5"
+    local agentName="$1" workingDir="$2" prompt="$3" spawnFile="$4" sessionName="$5" pluginDir
     requireAgentDefinition "$agentName"
-    ( cd "$workingDir" && $SF_AGENT_LAUNCH_COMMAND --bg --agent "$agentName" \
+    pluginDir="$(buildAgentPlugin "$agentName")"
+    ( cd "$workingDir" && $SF_AGENT_LAUNCH_COMMAND --plugin-dir "$pluginDir" --bg --agent "$agentName" \
         -n "$sessionName" "$prompt" ) >"$spawnFile" 2>&1
 }
 
 runForegroundAgent() {
-    local agentName="$1"
+    local agentName="$1" pluginDir
     shift
     requireAgentDefinition "$agentName"
-    exec $SF_AGENT_LAUNCH_COMMAND --agent "$agentName" "$@"
+    pluginDir="$(buildAgentPlugin "$agentName")"
+    exec $SF_AGENT_LAUNCH_COMMAND --plugin-dir "$pluginDir" --agent "$agentName" "$@"
 }

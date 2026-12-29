@@ -55,6 +55,7 @@ claimedThisRun=0
 source "$utilsDir/console.sh"
 source "$utilsDir/logging.sh"
 source "$utilsDir/forge.sh"
+source "$utilsDir/skill-plugin.sh"
 source "$utilsDir/spawn.sh"
 source "$loopDir/logs.sh"
 source "$loopDir/config.sh"

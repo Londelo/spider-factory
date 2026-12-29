@@ -14,8 +14,14 @@
   "author": "",
   "type": "commonjs",
   "scripts": {
+    "test": "bats --recursive CLI/tests",
     "cli:install": "bash CLI/install-cli.sh",
     "cli:uninstall": "bash CLI/uninstall-cli.sh",
     "webs:clone": "bash scripts/clone-webs.sh"
+  },
+  "devDependencies": {
+    "bats": "^1.13.0",
+    "bats-assert": "^2.2.4",
+    "bats-support": "^0.3.0"
   }
 }

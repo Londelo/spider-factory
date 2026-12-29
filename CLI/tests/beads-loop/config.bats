@@ -113,7 +113,7 @@ probeKnobs() {
     sf_call createRunLogDirectory
     [ "$SF_CALL_STATUS" -eq 0 ]
     [ -d "$logDir" ]
-    [ "$logDir" = "$logRoot/$(date +%F_%H-%M-%S)" ]
+    [[ "$logDir" == "$logRoot/$(date +%F_%H-%M-%S).$$" ]]
     local logFileName
     for logFileName in claims errors waiting results closes; do
         [ -f "$logDir/$logFileName" ]

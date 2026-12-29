@@ -11,7 +11,7 @@ countOf() {
 }
 
 numberOfBusyWorkers() {
-    $agentCommand agents --json 2>"$logDir/claude-stderr" \
+    $agentCommand agents --json 2>"${logDir:-${TMPDIR:-/tmp}}/claude-stderr" \
         | jq --arg root "$worktreesRoot" --arg tower "$towerDir" \
           '[ .[] | select(.kind == "background")
                  | select(.status == "busy")

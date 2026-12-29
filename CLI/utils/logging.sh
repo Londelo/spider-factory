@@ -129,7 +129,10 @@ logSentence() {
     if [[ "$tag" == claims ]]; then
         [[ "$reason" == bypassed ]] && { printf 'closed a bypass peg — it holds dependencies and is never worked'; return; }
         [[ "$reason" == dispatched ]] && {
-            printf '%s dispatched on %s' "${logFields[agent]-the agent}" "${logFields[ticket]-its ticket}"
+            local agentName="${logFields[agent]}" ticketName="${logFields[ticket]}"
+            [[ "$agentName" == "-" ]] && agentName="the agent"
+            [[ "$ticketName" == "-" ]] && ticketName="its ticket"
+            printf '%s dispatched on %s' "$agentName" "$ticketName"
             return
         }
     fi

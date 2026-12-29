@@ -58,7 +58,7 @@ readyTicketIds() {
 }
 
 edgesAreReadable() {
-    jq -se 'all(.[]; ((.dependency_count // 0) == 0) or has("dependencies"))' >/dev/null
+    jq -e 'all(.[]; ((.dependency_count // 0) == 0) or has("dependencies"))' >/dev/null
 }
 
 drawTheTower() {
@@ -67,7 +67,7 @@ drawTheTower() {
     exported="$(bd export --json)"
     edgesAreReadable <<< "$exported" \
         || die "the blocks edges would not read out of bd export — the picture would draw in creation order and look right"
-    jq -s -r --argjson ready "$ready" --argjson showDone "$showDone" -f "$here/tower.jq" <<< "$exported"
+    jq -r --argjson ready "$ready" --argjson showDone "$showDone" -f "$here/tower.jq" <<< "$exported"
 }
 
 runRequestedView() {

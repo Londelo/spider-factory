@@ -14,6 +14,7 @@ setup() {
 #!/usr/bin/env bash
 case "\$1" in
     list) printf '%s\n' '[]' ;;
+    ready) cat "$SF_STUB_FIXTURES/ready.out" ;;
     *) cat "$SF_STUB_FIXTURES/export.out" ;;
 esac
 EOS
@@ -33,6 +34,10 @@ seedExport() {
     printf '%s\n' "$1" >"$SF_STUB_FIXTURES/export.out"
 }
 
+seedReady() {
+    printf '%s\n' "$1" >"$SF_STUB_FIXTURES/ready.out"
+}
+
 oneTower='[
  {"id":"foobar-epic-a7f3c9-0","status":"open","title":"The record box","issue_type":"gate","labels":["epic-review"],"created_at":"2026-01-01T00:00:00Z","dependencies":[{"type":"blocks","depends_on_id":"foobar-task-a7f3c9-0.2"}]},
  {"id":"foobar-task-a7f3c9-0.1","status":"closed","title":"Epic start","issue_type":"task","labels":["bypass"],"created_at":"2026-01-01T00:00:00Z","closed_at":"2026-01-02T00:00:00Z","dependencies":[]},
@@ -41,29 +46,32 @@ oneTower='[
 
 @test "tower draws one tree, every ticket after the one it waits on and the gate last" {
     seedExport "$oneTower"
+    seedReady '[{"id":"foobar-task-a7f3c9-0.2"}]'
     cd "$SF_SCRATCH"
     run bash "$CLI_ROOT/src/tower/index.sh"
     [ "$status" -eq 0 ]
     [ "${lines[0]}" = "1 towers  3 tickets" ]
     [ "${lines[1]}" = "── a7f3c9  3 tickets  1 closed  0 running  1 ready  1 waiting" ]
-    [ "${lines[2]}" = "   -  foobar-epic-a7f3c9-0        ·  epic-review     -  The record box" ]
-    [ "${lines[3]}" = "   1  └─ foobar-task-a7f3c9-0.1   ✓  bypass          2026-01-02  Epic start" ]
-    [ "${lines[4]}" = "   2     └─ foobar-task-a7f3c9-0.2 ◆  epic-e2e-test  -  The e2e suite" ]
+    [ "${lines[2]}" = "   3 foobar-epic-a7f3c9-0   · gate:epic      -  The record box" ]
+    [ "${lines[3]}" = "   1 └─ foobar-task-a7f3c9-0.1 ✓ bypass         2026-01-02  Epic start" ]
+    [ "${lines[4]}" = "   2    └─ foobar-task-a7f3c9-0.2 ◆ epic-e2e-test  -  The e2e suite" ]
 }
 
 @test "tower counts a finished epic instead of drawing it, until --all" {
     seedExport '[
  {"id":"foobar-epic-a7f3c9-0","status":"closed","title":"The record box","issue_type":"gate","labels":[],"created_at":"2026-01-01T00:00:00Z","closed_at":"2026-01-02T00:00:00Z","dependencies":[]}
 ]'
+    seedReady '[]'
     cd "$SF_SCRATCH"
     run bash "$CLI_ROOT/src/tower/index.sh"
     [ "$status" -eq 0 ]
-    [ "${lines[0]}" = "1 towers  0 tickets  1 complete hidden (--all)" ]
+    [ "${lines[0]}" = "0 towers  0 tickets  1 complete hidden (--all)" ]
     [ "${#lines[@]}" -eq 1 ]
 }
 
 @test "tower refuses to draw when the export carries edges it cannot read" {
     seedExport '[{"id":"foobar-epic-a7f3c9-0","status":"open","title":"The record box","issue_type":"gate","labels":[],"created_at":"2026-01-01T00:00:00Z","dependency_count":2}]'
+    seedReady '[]'
     cd "$SF_SCRATCH"
     run bash "$CLI_ROOT/src/tower/index.sh"
     [ "$status" -eq 1 ]

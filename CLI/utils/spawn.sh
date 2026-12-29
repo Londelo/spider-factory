@@ -96,17 +96,19 @@ checkBackgroundAgentLoaded() {
 }
 
 spawnBackgroundAgent() {
-    local agentName="$1" workingDir="$2" prompt="$3" spawnFile="$4" sessionName="$5" pluginDir
+    local agentName="$1" workingDir="$2" prompt="$3" spawnFile="$4" sessionName="$5" pluginDir ceiling
     requireAgentDefinition "$agentName"
     pluginDir="$(buildAgentPlugin "$agentName")"
-    ( cd "$workingDir" && $SF_AGENT_LAUNCH_COMMAND --plugin-dir "$pluginDir" --bg --agent "$agentName" \
-        -n "$sessionName" "$prompt" ) >"$spawnFile" 2>&1
+    ceiling="$(buildAgentSkillCeiling "$agentName")"
+    ( cd "$workingDir" && $SF_AGENT_LAUNCH_COMMAND --plugin-dir "$pluginDir" --settings "$ceiling" \
+        --bg --agent "$agentName" -n "$sessionName" "$prompt" ) >"$spawnFile" 2>&1
 }
 
 runForegroundAgent() {
-    local agentName="$1" pluginDir
+    local agentName="$1" pluginDir ceiling
     shift
     requireAgentDefinition "$agentName"
     pluginDir="$(buildAgentPlugin "$agentName")"
-    exec $SF_AGENT_LAUNCH_COMMAND --plugin-dir "$pluginDir" --agent "$agentName" "$@"
+    ceiling="$(buildAgentSkillCeiling "$agentName")"
+    exec $SF_AGENT_LAUNCH_COMMAND --plugin-dir "$pluginDir" --settings "$ceiling" --agent "$agentName" "$@"
 }

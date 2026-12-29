@@ -10,6 +10,7 @@ set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$here/../utils/console.sh"
 source "$here/../utils/user-env.sh"
+source "$here/../utils/skill-ceiling.sh"
 source "$here/../utils/skill-plugin.sh"
 source "$here/../utils/spawn.sh"
 loadSpiderFactoryEnv

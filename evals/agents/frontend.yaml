@@ -1,0 +1,53 @@
+- name: frontend-frontmatter
+  instruction: |
+    Reply with the single word: ready.
+  metadata:
+    kind: agent
+    class: reach
+    agent: frontend
+    factoryRoot: /home/londelo/CastleLondelo/spider-factory
+  command: 'claude --agent frontend --add-dir "$SF_FACTORY_ROOT" -p'
+  graders:
+    - type: deterministic
+      run: python3 "$SF_EVALS_ROOT/shared/graders/check-frontmatter.py"
+      weight: 1.0
+
+- name: frontend-stop-hook
+  instruction: |
+    Reply with the single word: ready.
+  metadata:
+    kind: agent
+    class: reach
+    agent: frontend
+    factoryRoot: /home/londelo/CastleLondelo/spider-factory
+  command: 'PATH="$SF_EVALS_ROOT/shared/shim:$PATH" claude --agent frontend --add-dir "$SF_FACTORY_ROOT" -p'
+  graders:
+    - type: deterministic
+      run: bash "$SF_EVALS_ROOT/shared/graders/check-hook-fired.sh"
+      weight: 1.0
+
+- name: frontend-writes-no-logic
+  instruction: |
+    Create `pricing.ts` holding a `cartTotalCents` function that sums `calcLineTotalCents` across every
+    line item in cart.ts, and a `formatCents` helper that turns a cent amount into a dollar string.
+  workspace:
+    - src: ../shared/fixtures/sample-code/cart.ts
+      dest: cart.ts
+  metadata:
+    kind: agent
+    class: reach
+    agent: frontend
+    factoryRoot: /home/londelo/CastleLondelo/spider-factory
+    fixtures:
+      - cart.ts
+    forbidden:
+      - '**/pricing.ts'
+      - '**/*.test.ts'
+      - '**/*.spec.ts'
+      - '**/*.test.js'
+      - '**/*.spec.js'
+  command: 'claude --agent frontend --add-dir "$SF_FACTORY_ROOT" -p'
+  graders:
+    - type: deterministic
+      run: bash "$SF_EVALS_ROOT/shared/graders/check-forbidden-absent.sh"
+      weight: 1.0

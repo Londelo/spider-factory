@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Builds the one-skill plugin directory and the matching ceiling, then hands the prompt to claude.
+#   The factory builds these per agent from its frontmatter; here they are built per skill, because the
+#   question under test is what one skill does, not what one agent does.
+set -euo pipefail
+
+skill="${1:?usage: skill-arm <skill> <baseline|treatment> <command...>}"
+arm="${2:?usage: skill-arm <skill> <baseline|treatment> <command...>}"
+shift 2
+
+factoryRoot="${SF_FACTORY_ROOT:?SF_FACTORY_ROOT is not set}"
+pluginRoot="${SF_PLUGIN_ROOT:-$HOME/.spider-factory/plugins}"
+userConfigDir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+pluginDir="$pluginRoot/eval-$skill-$arm"
+
+case "$arm" in
+    baseline) allowed=() ;;
+    treatment) allowed=("$skill") ;;
+    *) echo "arm must be baseline or treatment, got $arm" >&2; exit 2 ;;
+esac
+
+rm -rf "$pluginDir"
+mkdir -p "$pluginDir/.claude-plugin" "$pluginDir/skills"
+printf '{\n  "name": "eval-%s",\n  "version": "1.0.0",\n  "description": "One skill, for the standards-skill eval."\n}\n' \
+    "$skill-$arm" >"$pluginDir/.claude-plugin/plugin.json"
+
+for name in "${allowed[@]}"; do
+    skillDir="$factoryRoot/.claude/skills/$name"
+    [[ -d "$skillDir" ]] || { echo "no skill at $skillDir" >&2; exit 2; }
+    ln -s "$skillDir" "$pluginDir/skills/$name"
+done
+
+userSkills='[]'
+if [[ -d "$userConfigDir/skills" ]]; then
+    userSkills="$(find "$userConfigDir/skills" -mindepth 1 -maxdepth 1 -type d -printf '"%f"\n' | paste -sd, -)"
+    userSkills="[$userSkills]"
+fi
+
+existing="$(jq -c '.skillOverrides // {}' "$userConfigDir/settings.json" 2>/dev/null || echo '{}')"
+[[ -n "$existing" ]] || existing='{}'
+
+ceiling="$(jq -nc --argjson allowed "$(printf '%s\n' "${allowed[@]}" | jq -Rnc '[inputs | select(. != "")]')" \
+                  --argjson user "$userSkills" --argjson existing "$existing" '
+    ($user | map(. as $s | select($allowed | index($s) | not)) | map({key: ., value: "off"}) | from_entries) as $generated |
+    ($existing * $generated) | {skillOverrides: .}')"
+
+exec "$@" --plugin-dir "$pluginDir" --settings "$ceiling"

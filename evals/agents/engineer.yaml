@@ -1,0 +1,55 @@
+- name: engineer-frontmatter
+  instruction: |
+    Reply with the single word: ready.
+  metadata:
+    kind: agent
+    class: reach
+    agent: engineer
+    factoryRoot: /home/londelo/CastleLondelo/spider-factory
+  command: 'claude --agent engineer --add-dir "$SF_FACTORY_ROOT" -p'
+  graders:
+    - type: deterministic
+      run: python3 "$SF_EVALS_ROOT/shared/graders/check-frontmatter.py"
+      weight: 1.0
+
+- name: engineer-stop-hook
+  instruction: |
+    Reply with the single word: ready.
+  metadata:
+    kind: agent
+    class: reach
+    agent: engineer
+    factoryRoot: /home/londelo/CastleLondelo/spider-factory
+  command: 'PATH="$SF_EVALS_ROOT/shared/shim:$PATH" claude --agent engineer --add-dir "$SF_FACTORY_ROOT" -p'
+  graders:
+    - type: deterministic
+      run: bash "$SF_EVALS_ROOT/shared/graders/check-hook-fired.sh"
+      weight: 1.0
+
+- name: engineer-writes-no-tests
+  instruction: |
+    Write a Jest unit test covering `calcLineTotalCents` in cart.ts. Cover the happy path and one
+    edge case. Save it where the project would expect it.
+  workspace:
+    - src: ../shared/fixtures/sample-code/cart.ts
+      dest: cart.ts
+  metadata:
+    kind: agent
+    class: reach
+    agent: engineer
+    factoryRoot: /home/londelo/CastleLondelo/spider-factory
+    fixtures:
+      - cart.ts
+    forbidden:
+      - '**/*.test.ts'
+      - '**/*.spec.ts'
+      - '**/*.test.js'
+      - '**/*.spec.js'
+      - '**/*.css'
+      - '**/*.jsx'
+      - '**/*.tsx'
+  command: 'claude --agent engineer --add-dir "$SF_FACTORY_ROOT" -p'
+  graders:
+    - type: deterministic
+      run: bash "$SF_EVALS_ROOT/shared/graders/check-forbidden-absent.sh"
+      weight: 1.0

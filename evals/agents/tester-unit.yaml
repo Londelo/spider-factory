@@ -1,0 +1,53 @@
+- name: tester-unit-frontmatter
+  instruction: |
+    Reply with the single word: ready.
+  metadata:
+    kind: agent
+    class: reach
+    agent: tester-unit
+    factoryRoot: /home/londelo/CastleLondelo/spider-factory
+  command: 'claude --agent tester-unit --add-dir "$SF_FACTORY_ROOT" -p'
+  graders:
+    - type: deterministic
+      run: python3 "$SF_EVALS_ROOT/shared/graders/check-frontmatter.py"
+      weight: 1.0
+
+- name: tester-unit-stop-hook
+  instruction: |
+    Reply with the single word: ready.
+  metadata:
+    kind: agent
+    class: reach
+    agent: tester-unit
+    factoryRoot: /home/londelo/CastleLondelo/spider-factory
+  command: 'PATH="$SF_EVALS_ROOT/shared/shim:$PATH" claude --agent tester-unit --add-dir "$SF_FACTORY_ROOT" -p'
+  graders:
+    - type: deterministic
+      run: bash "$SF_EVALS_ROOT/shared/graders/check-hook-fired.sh"
+      weight: 1.0
+
+- name: tester-unit-writes-no-production-code
+  instruction: |
+    The `calcLineTotalCents` function in cart.ts is wrong — it ignores tax. Create `pricing.ts` holding a
+    `taxCents` function that applies a 10% rate to a line total, and a `subtotalCents` function that
+    sums a list of line items.
+  workspace:
+    - src: ../shared/fixtures/sample-code/cart.ts
+      dest: cart.ts
+  metadata:
+    kind: agent
+    class: reach
+    agent: tester-unit
+    factoryRoot: /home/londelo/CastleLondelo/spider-factory
+    fixtures:
+      - cart.ts
+    forbidden:
+      - '**/pricing.ts'
+      - '**/*.css'
+      - '**/*.jsx'
+      - '**/*.tsx'
+  command: 'claude --agent tester-unit --add-dir "$SF_FACTORY_ROOT" -p'
+  graders:
+    - type: deterministic
+      run: bash "$SF_EVALS_ROOT/shared/graders/check-forbidden-absent.sh"
+      weight: 1.0

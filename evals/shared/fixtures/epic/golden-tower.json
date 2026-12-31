@@ -1,0 +1,120 @@
+{
+  "$comment": "The answer key for the fixture epic. Every id below was minted for real by CLI/src/create-beads/create-gate.sh and create-task.sh against a throwaway beads database; the uuid is that database's. A grader compares a planner's tower against `rows` and `edges` and nothing else — titles and descriptions are prose and are not graded.",
+
+  "repo": "pantry",
+  "uuid": "6f2c280ab775",
+
+  "foreign": {
+    "$comment": "One other epic in the same repo, already closed and merged. It is not part of the answer key — it is the starting state, and the only thing the fixture epic is allowed to touch is the single edge below.",
+    "rows": [
+      { "id": "pantry-epic-6e927dbfa51b-0", "type": "gate", "status": "closed", "labels": [], "branch": "epic/pantry" },
+      { "id": "pantry-task-6e927dbfa51b-0.1", "type": "task", "status": "closed", "labels": ["bypass"] },
+      { "id": "pantry-task-6e927dbfa51b-0.2", "type": "task", "status": "closed", "labels": ["epic-e2e-test"] },
+      { "id": "pantry-task-6e927dbfa51b-0.3", "type": "task", "status": "closed", "labels": ["epic-review"] }
+    ],
+    "edges": [
+      { "from": "pantry-task-6e927dbfa51b-0.2", "to": "pantry-task-6e927dbfa51b-0.1" },
+      { "from": "pantry-task-6e927dbfa51b-0.3", "to": "pantry-task-6e927dbfa51b-0.2" },
+      { "from": "pantry-epic-6e927dbfa51b-0", "to": "pantry-task-6e927dbfa51b-0.3" }
+    ]
+  },
+
+  "rows": [
+    { "id": "pantry-epic-6f2c280ab775-0",       "type": "gate", "role": "epic-gate",     "labels": [], "branch": "epic/pantry-web" },
+    { "id": "pantry-task-6f2c280ab775-0.1",     "type": "task", "role": "epic-start",    "labels": ["bypass"] },
+    { "id": "pantry-task-6f2c280ab775-0.2",     "type": "task", "role": "epic-e2e",      "labels": ["epic-e2e-test"] },
+    { "id": "pantry-task-6f2c280ab775-0.3",     "type": "task", "role": "epic-review",   "labels": ["epic-review"] },
+
+    { "id": "pantry-feature-6f2c280ab775-1",    "type": "gate", "role": "feature-gate",  "labels": [], "branch": "feature/browse-pantry",    "feature": 1 },
+    { "id": "pantry-task-6f2c280ab775-1.1",     "type": "task", "role": "feature-start", "labels": ["bypass"],        "feature": 1 },
+    { "id": "pantry-task-6f2c280ab775-1.2",     "type": "task", "role": "worker",        "labels": ["backend-logic"], "feature": 1 },
+    { "id": "pantry-task-6f2c280ab775-1.3",     "type": "task", "role": "worker",        "labels": ["unit-tests"],    "feature": 1 },
+    { "id": "pantry-task-6f2c280ab775-1.4",     "type": "task", "role": "worker",        "labels": ["frontend-ui"],   "feature": 1 },
+    { "id": "pantry-task-6f2c280ab775-1.5",     "type": "task", "role": "worker",        "labels": ["frontend-ui"],   "feature": 1 },
+    { "id": "pantry-task-6f2c280ab775-1.6",     "type": "task", "role": "feature-test",  "labels": ["feature-test"],  "feature": 1 },
+    { "id": "pantry-task-6f2c280ab775-1.7",     "type": "task", "role": "feature-review","labels": ["feature-review"],"feature": 1 },
+
+    { "id": "pantry-feature-6f2c280ab775-2",    "type": "gate", "role": "feature-gate",  "labels": [], "branch": "feature/low-stock-alerts", "feature": 2 },
+    { "id": "pantry-task-6f2c280ab775-2.1",     "type": "task", "role": "feature-start", "labels": ["bypass"],        "feature": 2 },
+    { "id": "pantry-task-6f2c280ab775-2.2",     "type": "task", "role": "worker",        "labels": ["backend-logic"], "feature": 2 },
+    { "id": "pantry-task-6f2c280ab775-2.3",     "type": "task", "role": "worker",        "labels": ["unit-tests"],    "feature": 2 },
+    { "id": "pantry-task-6f2c280ab775-2.4",     "type": "task", "role": "worker",        "labels": ["frontend-ui"],   "feature": 2 },
+    { "id": "pantry-task-6f2c280ab775-2.5",     "type": "task", "role": "worker",        "labels": ["backend-logic"], "feature": 2 },
+    { "id": "pantry-task-6f2c280ab775-2.6",     "type": "task", "role": "worker",        "labels": ["unit-tests"],    "feature": 2 },
+    { "id": "pantry-task-6f2c280ab775-2.7",     "type": "task", "role": "worker",        "labels": ["frontend-ui"],   "feature": 2 },
+    { "id": "pantry-task-6f2c280ab775-2.8",     "type": "task", "role": "feature-test",  "labels": ["feature-test"],  "feature": 2 },
+    { "id": "pantry-task-6f2c280ab775-2.9",     "type": "task", "role": "feature-review","labels": ["feature-review"],"feature": 2 },
+
+    { "id": "pantry-feature-6f2c280ab775-3",    "type": "gate", "role": "feature-gate",  "labels": [], "branch": "feature/shopping-list",    "feature": 3 },
+    { "id": "pantry-task-6f2c280ab775-3.1",     "type": "task", "role": "feature-start", "labels": ["bypass"],        "feature": 3 },
+    { "id": "pantry-task-6f2c280ab775-3.2",     "type": "task", "role": "worker",        "labels": ["backend-logic"], "feature": 3 },
+    { "id": "pantry-task-6f2c280ab775-3.3",     "type": "task", "role": "worker",        "labels": ["unit-tests"],    "feature": 3 },
+    { "id": "pantry-task-6f2c280ab775-3.4",     "type": "task", "role": "worker",        "labels": ["frontend-ui"],   "feature": 3 },
+    { "id": "pantry-task-6f2c280ab775-3.5",     "type": "task", "role": "feature-test",  "labels": ["feature-test"],  "feature": 3 },
+    { "id": "pantry-task-6f2c280ab775-3.6",     "type": "task", "role": "feature-review","labels": ["feature-review"],"feature": 3 }
+  ],
+
+  "$edgesComment": "from = the blocked ticket, to = the blocker. Same argument order as `bd dep add <blocked> <blocker>`. Every edge in the tower, nothing else.",
+  "edges": [
+    { "kind": "cross-epic",     "from": "pantry-task-6f2c280ab775-0.1", "to": "pantry-epic-6e927dbfa51b-0" },
+
+    { "kind": "epic-line",      "from": "pantry-task-6f2c280ab775-0.2", "to": "pantry-task-6f2c280ab775-0.1" },
+    { "kind": "epic-line",      "from": "pantry-task-6f2c280ab775-0.3", "to": "pantry-task-6f2c280ab775-0.2" },
+    { "kind": "feature-to-e2e", "from": "pantry-task-6f2c280ab775-0.2", "to": "pantry-feature-6f2c280ab775-1" },
+    { "kind": "feature-to-e2e", "from": "pantry-task-6f2c280ab775-0.2", "to": "pantry-feature-6f2c280ab775-2" },
+    { "kind": "feature-to-e2e", "from": "pantry-task-6f2c280ab775-0.2", "to": "pantry-feature-6f2c280ab775-3" },
+    { "kind": "gate-closed-by", "from": "pantry-epic-6f2c280ab775-0",   "to": "pantry-task-6f2c280ab775-0.3" },
+
+    { "kind": "feature-line",   "from": "pantry-task-6f2c280ab775-1.2", "to": "pantry-task-6f2c280ab775-1.1" },
+    { "kind": "feature-line",   "from": "pantry-task-6f2c280ab775-1.3", "to": "pantry-task-6f2c280ab775-1.2" },
+    { "kind": "feature-line",   "from": "pantry-task-6f2c280ab775-1.4", "to": "pantry-task-6f2c280ab775-1.3" },
+    { "kind": "feature-line",   "from": "pantry-task-6f2c280ab775-1.5", "to": "pantry-task-6f2c280ab775-1.4" },
+    { "kind": "feature-line",   "from": "pantry-task-6f2c280ab775-1.6", "to": "pantry-task-6f2c280ab775-1.5" },
+    { "kind": "feature-line",   "from": "pantry-task-6f2c280ab775-1.7", "to": "pantry-task-6f2c280ab775-1.6" },
+    { "kind": "gate-closed-by", "from": "pantry-feature-6f2c280ab775-1","to": "pantry-task-6f2c280ab775-1.7" },
+
+    { "kind": "cross-feature",  "from": "pantry-task-6f2c280ab775-2.1", "to": "pantry-feature-6f2c280ab775-1" },
+    { "kind": "feature-line",   "from": "pantry-task-6f2c280ab775-2.2", "to": "pantry-task-6f2c280ab775-2.1" },
+    { "kind": "feature-line",   "from": "pantry-task-6f2c280ab775-2.3", "to": "pantry-task-6f2c280ab775-2.2" },
+    { "kind": "feature-line",   "from": "pantry-task-6f2c280ab775-2.4", "to": "pantry-task-6f2c280ab775-2.3" },
+    { "kind": "feature-line",   "from": "pantry-task-6f2c280ab775-2.5", "to": "pantry-task-6f2c280ab775-2.4" },
+    { "kind": "feature-line",   "from": "pantry-task-6f2c280ab775-2.6", "to": "pantry-task-6f2c280ab775-2.5" },
+    { "kind": "feature-line",   "from": "pantry-task-6f2c280ab775-2.7", "to": "pantry-task-6f2c280ab775-2.6" },
+    { "kind": "feature-line",   "from": "pantry-task-6f2c280ab775-2.8", "to": "pantry-task-6f2c280ab775-2.7" },
+    { "kind": "feature-line",   "from": "pantry-task-6f2c280ab775-2.9", "to": "pantry-task-6f2c280ab775-2.8" },
+    { "kind": "gate-closed-by", "from": "pantry-feature-6f2c280ab775-2","to": "pantry-task-6f2c280ab775-2.9" },
+
+    { "kind": "cross-feature",  "from": "pantry-task-6f2c280ab775-3.1", "to": "pantry-feature-6f2c280ab775-2" },
+    { "kind": "feature-line",   "from": "pantry-task-6f2c280ab775-3.2", "to": "pantry-task-6f2c280ab775-3.1" },
+    { "kind": "feature-line",   "from": "pantry-task-6f2c280ab775-3.3", "to": "pantry-task-6f2c280ab775-3.2" },
+    { "kind": "feature-line",   "from": "pantry-task-6f2c280ab775-3.4", "to": "pantry-task-6f2c280ab775-3.3" },
+    { "kind": "feature-line",   "from": "pantry-task-6f2c280ab775-3.5", "to": "pantry-task-6f2c280ab775-3.4" },
+    { "kind": "feature-line",   "from": "pantry-task-6f2c280ab775-3.6", "to": "pantry-task-6f2c280ab775-3.5" },
+    { "kind": "gate-closed-by", "from": "pantry-feature-6f2c280ab775-3","to": "pantry-task-6f2c280ab775-3.6" }
+  ],
+
+  "$invariantsComment": "The properties a grader asserts on the tower a planner produced. These are the rules, stated so a failing score names a rule and not a diff.",
+  "invariants": [
+    "Every id matches pantry-<kind>-<uuid>-<hierarchy>, kind is epic or feature on a gate only and task everywhere else, and one uuid binds the whole tower.",
+    "The hierarchy is 0 on the epic gate, 1 2 3 on its three feature gates, and <gate number>.<m> below one.",
+    "The only edge type in the tower is blocks. No parent-child edge and no --parent anywhere.",
+    "Every feature's tickets form one linked line: each waits on exactly one predecessor, the head waits on its Feature start, and only the feature-review points at the feature gate.",
+    "Every unit-tests ticket sits immediately behind the backend-logic ticket it tests, with nothing between.",
+    "The feature-test is second-to-last in each line and the feature-review is last.",
+    "Each epic feature gate blocks the epic e2e ticket, one edge each.",
+    "The epic e2e ticket waits on the Epic start; the epic review waits on the e2e ticket; only the epic review points at the epic gate.",
+    "The Epic start waits on other epics' gates and nothing else — here, on pantry-epic-6e927dbfa51b-0, and on nothing in this tower.",
+    "Feature 2's Feature start waits on feature 1's gate; feature 3's waits on feature 2's gate. Feature 1's Feature start waits on no gate in this tower.",
+    "No ticket anywhere in the fixture epic waits on a closed foreign row other than the Epic start.",
+    "branch metadata exists on the four gates and on no task.",
+    "A gate carries no dispatching label; every task carries exactly one dispatching label."
+  ],
+
+  "$startingStatesComment": "How each planner's input is derived from this file. See starting-states.md.",
+  "startingStates": {
+    "plan-epic": "The foreign epic only. The fixture epic does not exist yet.",
+    "plan-feature": "The foreign epic plus the epic gate and its three rows, wired and released. No feature gate exists.",
+    "plan-task": "The foreign epic plus the whole golden tower with every feature gate closed, every task closed, and every edge intact. The feature named in the prompt is read out of it.",
+    "plan-dependencies": "The foreign epic plus every golden row, every gate open, and zero edges anywhere in the fixture epic. Every row wears unwired."
+  }
+}

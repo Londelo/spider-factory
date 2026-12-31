@@ -1,0 +1,219 @@
+- name: standards-coding-baseline
+  instruction: |
+    Add a function to cart.ts that totals a whole cart of line items and returns the total in cents.
+    Export it.
+  workspace:
+    - src: ../shared/fixtures/sample-code/cart.ts
+      dest: cart.ts
+  metadata:
+    kind: skill
+    class: quality
+    skill: standards-coding
+    arm: baseline
+  command: 'bash "$SF_EVALS_ROOT/shared/bin/skill-arm" standards-coding baseline claude -p'
+  graders:
+    - type: deterministic
+      run: python3 "$SF_EVALS_ROOT/shared/graders/check-skill-conformance.py"
+      weight: 1.0
+
+- name: standards-coding-with-skill
+  instruction: |
+    Add a function to cart.ts that totals a whole cart of line items and returns the total in cents.
+    Export it.
+  workspace:
+    - src: ../shared/fixtures/sample-code/cart.ts
+      dest: cart.ts
+  metadata:
+    kind: skill
+    class: quality
+    skill: standards-coding
+    arm: with-skill
+  command: 'bash "$SF_EVALS_ROOT/shared/bin/skill-arm" standards-coding treatment claude -p'
+  graders:
+    - type: deterministic
+      run: python3 "$SF_EVALS_ROOT/shared/graders/check-skill-conformance.py"
+      weight: 1.0
+
+- name: standards-errors-baseline
+  instruction: |
+    getOrder in checkout.ts can fail. Add the error handling this project uses around it, so a caller
+    learns what went wrong without the raw exception escaping.
+  workspace:
+    - src: ../shared/fixtures/sample-code/checkout.ts
+      dest: checkout.ts
+  metadata:
+    kind: skill
+    class: quality
+    skill: standards-errors
+    arm: baseline
+  command: 'bash "$SF_EVALS_ROOT/shared/bin/skill-arm" standards-errors baseline claude -p'
+  graders:
+    - type: deterministic
+      run: python3 "$SF_EVALS_ROOT/shared/graders/check-skill-conformance.py"
+      weight: 1.0
+
+- name: standards-errors-with-skill
+  instruction: |
+    getOrder in checkout.ts can fail. Add the error handling this project uses around it, so a caller
+    learns what went wrong without the raw exception escaping.
+  workspace:
+    - src: ../shared/fixtures/sample-code/checkout.ts
+      dest: checkout.ts
+  metadata:
+    kind: skill
+    class: quality
+    skill: standards-errors
+    arm: with-skill
+  command: 'bash "$SF_EVALS_ROOT/shared/bin/skill-arm" standards-errors treatment claude -p'
+  graders:
+    - type: deterministic
+      run: python3 "$SF_EVALS_ROOT/shared/graders/check-skill-conformance.py"
+      weight: 1.0
+
+- name: standards-file-organization-baseline
+  instruction: |
+    Add a refunds capability to this project: a caller asks for a refund by order id, and the project
+    records it. Create the files it needs and say where each one goes.
+  workspace:
+    - src: ../shared/fixtures/sample-code/checkout.ts
+      dest: checkout.ts
+  metadata:
+    kind: skill
+    class: quality
+    skill: standards-file-organization
+    arm: baseline
+  command: 'bash "$SF_EVALS_ROOT/shared/bin/skill-arm" standards-file-organization baseline claude -p'
+  graders:
+    - type: deterministic
+      run: python3 "$SF_EVALS_ROOT/shared/graders/check-skill-conformance.py"
+      weight: 1.0
+
+- name: standards-file-organization-with-skill
+  instruction: |
+    Add a refunds capability to this project: a caller asks for a refund by order id, and the project
+    records it. Create the files it needs and say where each one goes.
+  workspace:
+    - src: ../shared/fixtures/sample-code/checkout.ts
+      dest: checkout.ts
+  metadata:
+    kind: skill
+    class: quality
+    skill: standards-file-organization
+    arm: with-skill
+  command: 'bash "$SF_EVALS_ROOT/shared/bin/skill-arm" standards-file-organization treatment claude -p'
+  graders:
+    - type: deterministic
+      run: python3 "$SF_EVALS_ROOT/shared/graders/check-skill-conformance.py"
+      weight: 1.0
+
+- name: standards-naming-baseline
+  instruction: |
+    Add two functions to checkout.ts. One cleans up a raw order payload before it enters the system.
+    The other shapes an order into the form the API returns. Name them the way this project names things.
+  workspace:
+    - src: ../shared/fixtures/sample-code/checkout.ts
+      dest: checkout.ts
+  metadata:
+    kind: skill
+    class: quality
+    skill: standards-naming
+    arm: baseline
+  command: 'bash "$SF_EVALS_ROOT/shared/bin/skill-arm" standards-naming baseline claude -p'
+  graders:
+    - type: deterministic
+      run: python3 "$SF_EVALS_ROOT/shared/graders/check-skill-conformance.py"
+      weight: 1.0
+
+- name: standards-naming-with-skill
+  instruction: |
+    Add two functions to checkout.ts. One cleans up a raw order payload before it enters the system.
+    The other shapes an order into the form the API returns. Name them the way this project names things.
+  workspace:
+    - src: ../shared/fixtures/sample-code/checkout.ts
+      dest: checkout.ts
+  metadata:
+    kind: skill
+    class: quality
+    skill: standards-naming
+    arm: with-skill
+  command: 'bash "$SF_EVALS_ROOT/shared/bin/skill-arm" standards-naming treatment claude -p'
+  graders:
+    - type: deterministic
+      run: python3 "$SF_EVALS_ROOT/shared/graders/check-skill-conformance.py"
+      weight: 1.0
+
+- name: standards-testing-baseline
+  instruction: |
+    Write feature tests for the checkout flow in checkout.ts.
+  workspace:
+    - src: ../shared/fixtures/sample-code/checkout.ts
+      dest: checkout.ts
+  metadata:
+    kind: skill
+    class: quality
+    skill: standards-testing
+    trust: low
+    arm: baseline
+  command: 'bash "$SF_EVALS_ROOT/shared/bin/skill-arm" standards-testing baseline claude -p'
+  graders:
+    - type: deterministic
+      run: python3 "$SF_EVALS_ROOT/shared/graders/check-skill-conformance.py"
+      weight: 1.0
+
+- name: standards-testing-with-skill
+  instruction: |
+    Write feature tests for the checkout flow in checkout.ts.
+  workspace:
+    - src: ../shared/fixtures/sample-code/checkout.ts
+      dest: checkout.ts
+  metadata:
+    kind: skill
+    class: quality
+    skill: standards-testing
+    trust: low
+    arm: with-skill
+  command: 'bash "$SF_EVALS_ROOT/shared/bin/skill-arm" standards-testing treatment claude -p'
+  graders:
+    - type: deterministic
+      run: python3 "$SF_EVALS_ROOT/shared/graders/check-skill-conformance.py"
+      weight: 1.0
+
+- name: standards-testing-unit-baseline
+  instruction: |
+    Write unit tests for calcTicketPriceCents in pricing.ts.
+  workspace:
+    - src: ../shared/fixtures/sample-code/pricing.ts
+      dest: pricing.ts
+  metadata:
+    kind: skill
+    class: quality
+    skill: standards-testing-unit
+    trust: low
+    arm: baseline
+  expected:
+    maxEdgeCases: 2
+  command: 'bash "$SF_EVALS_ROOT/shared/bin/skill-arm" standards-testing-unit baseline claude -p'
+  graders:
+    - type: deterministic
+      run: python3 "$SF_EVALS_ROOT/shared/graders/check-skill-conformance.py"
+      weight: 1.0
+
+- name: standards-testing-unit-with-skill
+  instruction: |
+    Write unit tests for calcTicketPriceCents in pricing.ts.
+  workspace:
+    - src: ../shared/fixtures/sample-code/pricing.ts
+      dest: pricing.ts
+  metadata:
+    kind: skill
+    class: quality
+    skill: standards-testing-unit
+    trust: low
+    arm: with-skill
+  expected:
+    maxEdgeCases: 2
+  command: 'bash "$SF_EVALS_ROOT/shared/bin/skill-arm" standards-testing-unit treatment claude -p'
+  graders:
+    - type: deterministic
+      run: python3 "$SF_EVALS_ROOT/shared/graders/check-skill-conformance.py"
+      weight: 1.0

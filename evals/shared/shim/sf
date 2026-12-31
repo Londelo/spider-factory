@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Stands in for `sf` on PATH so a test can see the Stop hook the harness fires.
+# `sf hook stop` captures the hook's stdin JSON; every other call is logged and ignored.
+record="${SF_SHIM_RECORD:-$PWD/.hook-fired.json}"
+log="${SF_SHIM_LOG:-$PWD/.sf-invocations.log}"
+
+printf '%s\n' "$*" >>"$log" 2>/dev/null || true
+
+if [[ "${1:-}" == "hook" && "${2:-}" == "stop" ]]; then
+    cat >"$record" 2>/dev/null || true
+fi
+
+exit 0

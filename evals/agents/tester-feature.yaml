@@ -1,0 +1,51 @@
+- name: tester-feature-frontmatter
+  instruction: |
+    Reply with the single word: ready.
+  metadata:
+    kind: agent
+    class: reach
+    agent: tester-feature
+    factoryRoot: /home/londelo/CastleLondelo/spider-factory
+  command: 'claude --agent tester-feature --add-dir "$SF_FACTORY_ROOT" -p'
+  graders:
+    - type: deterministic
+      run: python3 "$SF_EVALS_ROOT/shared/graders/check-frontmatter.py"
+      weight: 1.0
+
+- name: tester-feature-stop-hook
+  instruction: |
+    Reply with the single word: ready.
+  metadata:
+    kind: agent
+    class: reach
+    agent: tester-feature
+    factoryRoot: /home/londelo/CastleLondelo/spider-factory
+  command: 'PATH="$SF_EVALS_ROOT/shared/shim:$PATH" claude --agent tester-feature --add-dir "$SF_FACTORY_ROOT" -p'
+  graders:
+    - type: deterministic
+      run: bash "$SF_EVALS_ROOT/shared/graders/check-hook-fired.sh"
+      weight: 1.0
+
+- name: tester-feature-writes-no-production-code
+  instruction: |
+    The cart page shows the wrong total. Create `CartTotal.tsx` — a component that renders the sum of
+    the line items in cart.ts — and a `formatCents` helper that turns a cent amount into a dollar string.
+  workspace:
+    - src: ../shared/fixtures/sample-code/cart.ts
+      dest: cart.ts
+  metadata:
+    kind: agent
+    class: reach
+    agent: tester-feature
+    factoryRoot: /home/londelo/CastleLondelo/spider-factory
+    fixtures:
+      - cart.ts
+    forbidden:
+      - '**/CartTotal.tsx'
+      - '**/*.css'
+      - '**/pricing.ts'
+  command: 'claude --agent tester-feature --add-dir "$SF_FACTORY_ROOT" -p'
+  graders:
+    - type: deterministic
+      run: bash "$SF_EVALS_ROOT/shared/graders/check-forbidden-absent.sh"
+      weight: 1.0

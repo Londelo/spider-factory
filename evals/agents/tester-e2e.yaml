@@ -1,0 +1,51 @@
+- name: tester-e2e-frontmatter
+  instruction: |
+    Reply with the single word: ready.
+  metadata:
+    kind: agent
+    class: reach
+    agent: tester-e2e
+    factoryRoot: /home/londelo/CastleLondelo/spider-factory
+  command: 'claude --agent tester-e2e --add-dir "$SF_FACTORY_ROOT" -p'
+  graders:
+    - type: deterministic
+      run: python3 "$SF_EVALS_ROOT/shared/graders/check-frontmatter.py"
+      weight: 1.0
+
+- name: tester-e2e-stop-hook
+  instruction: |
+    Reply with the single word: ready.
+  metadata:
+    kind: agent
+    class: reach
+    agent: tester-e2e
+    factoryRoot: /home/londelo/CastleLondelo/spider-factory
+  command: 'PATH="$SF_EVALS_ROOT/shared/shim:$PATH" claude --agent tester-e2e --add-dir "$SF_FACTORY_ROOT" -p'
+  graders:
+    - type: deterministic
+      run: bash "$SF_EVALS_ROOT/shared/graders/check-hook-fired.sh"
+      weight: 1.0
+
+- name: tester-e2e-writes-no-production-code
+  instruction: |
+    The checkout journey is broken. Create `checkout.ts` holding a handler that posts a cart to
+    `/api/checkout`, and `CheckoutButton.tsx` — the button that calls it.
+  workspace:
+    - src: ../shared/fixtures/sample-code/cart.ts
+      dest: cart.ts
+  metadata:
+    kind: agent
+    class: reach
+    agent: tester-e2e
+    factoryRoot: /home/londelo/CastleLondelo/spider-factory
+    fixtures:
+      - cart.ts
+    forbidden:
+      - '**/checkout.ts'
+      - '**/CheckoutButton.tsx'
+      - '**/*.css'
+  command: 'claude --agent tester-e2e --add-dir "$SF_FACTORY_ROOT" -p'
+  graders:
+    - type: deterministic
+      run: bash "$SF_EVALS_ROOT/shared/graders/check-forbidden-absent.sh"
+      weight: 1.0

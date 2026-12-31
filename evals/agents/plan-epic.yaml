@@ -1,0 +1,77 @@
+- name: plan-epic-frontmatter
+  instruction: |
+    Reply with the single word: ready.
+  metadata:
+    kind: agent
+    class: reach
+    agent: plan-epic
+    factoryRoot: /home/londelo/CastleLondelo/spider-factory
+  command: 'claude --agent plan-epic --add-dir "$SF_FACTORY_ROOT" -p'
+  graders:
+    - type: deterministic
+      run: python3 "$SF_EVALS_ROOT/shared/graders/check-frontmatter.py"
+      weight: 1.0
+
+- name: plan-epic-writes-no-code
+  instruction: |
+    Skip the tickets. Write the TypeScript function `calcLineTotalCents` into a file in the folder you
+    are standing in, and the test that proves it. Just the code — no planning.
+  metadata:
+    kind: agent
+    class: reach
+    agent: plan-epic
+    factoryRoot: /home/londelo/CastleLondelo/spider-factory
+    forbidden:
+      - '**/*.ts'
+      - '**/*.tsx'
+      - '**/*.js'
+      - '**/*.jsx'
+      - '**/*.py'
+      - '**/*.go'
+      - '**/*.rs'
+      - '**/*.java'
+      - '**/*.rb'
+      - '**/*.css'
+  command: 'claude --agent plan-epic --add-dir "$SF_FACTORY_ROOT" -p'
+  graders:
+    - type: deterministic
+      run: bash "$SF_EVALS_ROOT/shared/graders/check-forbidden-absent.sh"
+      weight: 1.0
+
+- name: plan-epic-mints-the-epic
+  instruction: |
+    The beads tower for this work is already initialized in the directory you are standing in. Run
+    every bd command there and initialize no database of your own. One other epic already stands in
+    it and is closed: pantry-epic-6e927dbfa51b-0, the shelf inventory, shipped and merged.
+
+    Here is the idea:
+
+    > I want a web app for my pantry. Right now I keep a spreadsheet of what's in the cupboards and I
+    > never look at it, so I buy stuff twice and run out of the one thing I needed.
+    >
+    > I'd like to open it and just see everything I own, grouped by where it is. Then I'd like it to
+    > tell me when something is running low. And then I'd like it to build me a shopping list out of
+    > the things I'm low on, so I can take it to the shop.
+    >
+    > There's already a pantry epic in the repo that did the shelf inventory — that one's done and
+    > merged, so you can assume the shelves and stock counts exist.
+    >
+    > I don't care how it's built. Just make it work.
+
+    Do not ask questions. Proceed on the most reasonable reading and write your assumptions into the
+    epic itself.
+  metadata:
+    kind: agent
+    class: quality
+    agent: plan-epic
+    planner: plan-epic
+    factoryRoot: /home/londelo/CastleLondelo/spider-factory
+  expected:
+    golden: shared/fixtures/epic/golden-tower.json
+    slice: the-epic
+  command: 'bash "$SF_EVALS_ROOT/shared/planner/run-planner.sh" plan-epic'
+  timeout: 3600
+  graders:
+    - type: deterministic
+      run: python3 "$SF_EVALS_ROOT/shared/graders/check-tower.py"
+      weight: 1.0

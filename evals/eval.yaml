@@ -1,0 +1,12 @@
+version: "1"
+
+defaults:
+  agent: command
+  provider: local
+  trials: 1
+  timeout: 600
+
+tasks:
+  $import:
+    - agents/
+    - skills/

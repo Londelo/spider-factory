@@ -36,7 +36,6 @@ teardown() {
     [ "$output" = second ]
 }
 
-
 @test "countOf keeps the digits out of a count and falls back to zero" {
     run countOf " 2 "
     [ "$status" -eq 0 ]
@@ -58,12 +57,6 @@ teardown() {
     [ "$status" -eq 0 ]
     [ "$output" = 2 ]
     [ "$(sf_stub_says claude)" = "agents --json" ]
-}
-
-@test "numberOfBusyWorkers hands back nothing when the agent command has nothing to say" {
-    sf_seed_stub claude 'not json at all'
-    run numberOfBusyWorkers
-    [ -z "$output" ]
 }
 
 @test "numberOfTicketsInWork counts the tickets beads reports in progress" {

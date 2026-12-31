@@ -82,6 +82,20 @@ oneTower='[
     [ "${lines[2]}" = "   1 foobar-epic-a7f3c9-0 ✓ gate:epic      2026-01-02  The record box" ]
 }
 
+@test "tower counts an id that names no tower and lists it last, unnumbered, under its own heading" {
+    seedExport '[
+ {"id":"foobar-epic-a7f3c9-0","status":"open","title":"The record box","issue_type":"gate","labels":[],"created_at":"2026-01-01T00:00:00Z","dependencies":[]},
+ {"id":"foobar-3f9a","status":"open","title":"A bare create","issue_type":"task","labels":["backend-logic"],"created_at":"2026-01-01T00:00:00Z","dependencies":[]}
+]'
+    seedReady '[]'
+    cd "$SF_SCRATCH"
+    run bash "$CLI_ROOT/src/tower/index.sh"
+    [ "$status" -eq 0 ]
+    [ "${lines[0]}" = "1 towers  2 tickets  1 unfiled" ]
+    [ "${lines[3]}" = "── unfiled  ids that do not read <repo>-<kind>-<uuid>-<hierarchy>" ]
+    [ "${lines[4]}" = "   -     foobar-3f9a          · backend-logic  -  A bare create" ]
+}
+
 @test "tower refuses to draw when the export carries edges it cannot read" {
     seedExport '[{"id":"foobar-epic-a7f3c9-0","status":"open","title":"The record box","issue_type":"gate","labels":[],"created_at":"2026-01-01T00:00:00Z","dependency_count":2}]'
     seedReady '[]'

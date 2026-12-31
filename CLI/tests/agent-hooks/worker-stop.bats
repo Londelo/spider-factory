@@ -96,6 +96,24 @@ runHook() {
     find "$SF_LOG_ROOT" -name errors -exec grep -l 'reason=claim-malformed' {} \; | grep -q .
 }
 
+@test "a worker parked on a question lands nothing and leaves its ticket claimed, carrying the question onto the errors line" {
+    seedDispatch
+    printf 'work\n' >>"$SF_SCRATCH/wt/seed.txt"
+    printf '%s\n' '{"state":"blocked","needsAsk":{"text":"should I rebase onto main or merge it?"}}' \
+        >"$CLAUDE_CONFIG_DIR/jobs/deadbeef/state.json"
+
+    runHook
+
+    [ "$status" -eq 0 ]
+    [ ! -f "$(sf_stubbed bd)" ]
+    [ ! -f "$(sf_stubbed sf)" ]
+    [ ! -f "$(sf_stubbed gh)" ]
+    [ -z "$(git -C "$SF_SCRATCH/origin.git" rev-parse --verify --quiet feature/one)" ]
+    [ "$(git -C "$SF_SCRATCH/wt" log -1 --format=%s)" = "seed" ]
+    grep -q 'reason=worker-needs-input' "$SF_LOG_ROOT/run-1/errors"
+    grep -q 'needs="should I rebase onto main or merge it' "$SF_LOG_ROOT/run-1/errors"
+}
+
 @test "a finished task lands: committed, pushed, and the branch's new pull request written onto the ticket before it closes" {
     seedDispatch
     printf 'work\n' >>"$SF_SCRATCH/wt/seed.txt"
@@ -106,7 +124,7 @@ https://github.com/o/r/pull/7'
 
     [ "$status" -eq 0 ]
     [ "$(git -C "$SF_SCRATCH/wt" log -1 --format=%s)" = "the ticket title" ]
-    git -C "$SF_SCRATCH/origin.git" rev-parse --verify --quiet feature/one
+    [ -n "$(git -C "$SF_SCRATCH/origin.git" rev-parse --verify --quiet feature/one)" ]
     grep -q 'pr create' "$(sf_stubbed gh)"
     grep -q -- '--set-metadata pr=https://github.com/o/r/pull/7' "$(sf_stubbed bd)"
     grep -q ' close foobar-task-a7f3c9-1.1 ' "$(sf_stubbed bd)"

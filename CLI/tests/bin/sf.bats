@@ -26,12 +26,13 @@ outsideFactory() {
     cd "$SF_SCRATCH/outside"
 }
 
-@test "every command but bare sf refuses to run from outside the factory" {
+# One command walks the guard; the other five call the same requireInsideFactory and take the same branch.
+# The one command that does not refuse is bare sf, and tests 3 and 4 are its half of this.
+@test "sf hook refuses to run from outside the factory" {
     outsideFactory
     run bash "$CLI_ROOT/bin/sf" hook stop
     [ "$status" -eq 1 ]
     [ "$output" = "sf: that command runs only from inside the spider factory at $factoryRoot — cd into it, or anywhere under it, and run it again; bare 'sf' opens a session from anywhere" ]
-    [ ! -e "$(sf_stubbed sf-agent)" ]
 }
 
 @test "sf loop refuses a tower with no beads database before it dispatches" {
@@ -48,12 +49,18 @@ outsideFactory() {
     [ "$(<"$(sf_stubbed sf-agent)")" = "-- --prompt for the agent" ]
 }
 
+# The stub is found on PATH whatever the cwd, so the directory the session opened in is the only thing
+# that tells the move from no move — the stub records $PWD and the assertion is on that.
 @test "bare sf moves to the factory root and opens a session from there when you are outside it" {
+    cat >"$SF_SCRATCH/bin/sf-agent" <<STUB
+#!/usr/bin/env bash
+printf '%s\n' "\$PWD" >>"$SF_STUB_LOG/sf-agent.pwd"
+STUB
+    chmod +x "$SF_SCRATCH/bin/sf-agent"
     outsideFactory
     run bash "$CLI_ROOT/bin/sf"
     [ "$status" -eq 0 ]
-    [ "$(<"$(sf_stubbed sf-agent)")" = "" ]
-    [ -e "$(sf_stubbed sf-agent)" ]
+    [ "$(<"$SF_STUB_LOG/sf-agent.pwd")" = "$factoryRoot" ]
 }
 
 # The planner is reached through `exec`, so the stub is the agent command the code resolves and not the

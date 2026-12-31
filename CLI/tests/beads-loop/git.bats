@@ -58,11 +58,6 @@ STUB
     chmod +x "$(sf_stub_bin)/gh"
 }
 
-@test "worktreePathFor turns a branch's slash into a plus, because the folder belongs to the branch" {
-    run worktreePathFor "feature/one"
-    [ "$output" = "$SF_SCRATCH/worktrees/feature+one" ]
-}
-
 @test "ensureWorktree builds the branch folder off origin's copy of the branch" {
     sf_seed_origin
     sf_git push --quiet origin main

@@ -115,7 +115,7 @@ STUB
     [ "$SF_CALL_STATUS" -eq 0 ]
 }
 
-@test "closeBypassedClaim closes the peg, counts it, and never dispatches it" {
+@test "closeBypassedClaim closes the peg and counts it against the run" {
     sf_stub bd
     holdClaim '[{"id":"coins_that_stack-task-a7f3c9-1","labels":["bypass"]}]'
 

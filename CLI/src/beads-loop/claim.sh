@@ -76,7 +76,7 @@ claimCarriesExactlyOneDispatchLabel() {
         setLogField label "${matchedLabels[0]}"
         return 0
     fi
-    writeLog errors "reason=label-ambiguous matched=\"${matchedLabels[*]-}\" labels=\"${ticketLabels[*]-}\""
+    writeLog errors "reason=label-ambiguous matched=\"${matchedLabels[*]}\" labels=\"${ticketLabels[*]}\""
     return 1
 }
 

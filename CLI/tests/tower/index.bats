@@ -69,6 +69,19 @@ oneTower='[
     [ "${#lines[@]}" -eq 1 ]
 }
 
+@test "tower --all draws the finished epic the default view counts and hides" {
+    seedExport '[
+ {"id":"foobar-epic-a7f3c9-0","status":"closed","title":"The record box","issue_type":"gate","labels":[],"created_at":"2026-01-01T00:00:00Z","closed_at":"2026-01-02T00:00:00Z","dependencies":[]}
+]'
+    seedReady '[]'
+    cd "$SF_SCRATCH"
+    run bash "$CLI_ROOT/src/tower/index.sh" --all
+    [ "$status" -eq 0 ]
+    [ "${lines[0]}" = "1 towers  1 tickets" ]
+    [ "${lines[1]}" = "── a7f3c9  1 tickets  1 closed  0 running  0 ready  0 waiting" ]
+    [ "${lines[2]}" = "   1 foobar-epic-a7f3c9-0 ✓ gate:epic      2026-01-02  The record box" ]
+}
+
 @test "tower refuses to draw when the export carries edges it cannot read" {
     seedExport '[{"id":"foobar-epic-a7f3c9-0","status":"open","title":"The record box","issue_type":"gate","labels":[],"created_at":"2026-01-01T00:00:00Z","dependency_count":2}]'
     seedReady '[]'

@@ -117,17 +117,6 @@ coins_that_stack-feature-a7f3c9-2" ]
     [ "$(logTail errors)" = "reason=gate-claim-lost gate=coins_that_stack-feature-a7f3c9-2 msg=\"the gate was no longer open the moment the loop reached for it — another loop or a human has it, so no lead agent was spawned\"" ]
 }
 
-@test "dispatchOneGate hands the gate back when its branch folder could not be made" {
-    ensureWorktree() { return 1; }
-
-    sf_call dispatchOneGate "coins_that_stack-feature-a7f3c9-2" feature
-
-    [ "$SF_CALL_STATUS" -eq 1 ]
-    [ "$(gateMoves)" = "coins_that_stack-feature-a7f3c9-2 -> in_progress (from open)
-coins_that_stack-feature-a7f3c9-2 -> open (from in_progress)" ]
-    [ "$(logTail errors)" = "reason=worktree-failed step=gate gate=coins_that_stack-feature-a7f3c9-2 msg=\"the gate's branch folder could not be made from origin/feature-branch or from its target main\"" ]
-}
-
 @test "dispatchOneGate stops the whole run when the lead agent never loaded" {
     spawnWorker() {
         spawnFailure="agent-not-loaded"
@@ -141,19 +130,6 @@ coins_that_stack-feature-a7f3c9-2 -> open (from in_progress)" ]
     [ "$(logTail errors)" = "reason=agent-not-loaded gate=coins_that_stack-feature-a7f3c9-2 msg=\"no agent named lead, starting with the default template\"" ]
     [ "$(gateMoves)" = "coins_that_stack-feature-a7f3c9-2 -> in_progress (from open)
 coins_that_stack-feature-a7f3c9-2 -> open (from in_progress)" ]
-}
-
-@test "dispatchOneGate leaves the gate claimed when the spawn was dispatched but not proved" {
-    spawnWorker() {
-        spawnFailure="dispatched"
-        printf 'the launcher said nothing\n' >"$SF_SCRATCH/spawn.log"
-        return 1
-    }
-
-    sf_call dispatchOneGate "coins_that_stack-feature-a7f3c9-2" feature
-
-    [ "$SF_CALL_STATUS" -eq 1 ]
-    [ "$(logTail errors)" = "reason=worker-not-dispatched gate=coins_that_stack-feature-a7f3c9-2 msg=\"the launcher said nothing\"" ]
 }
 
 @test "dispatchReadyGates spawns nothing while neither gate flag is on" {

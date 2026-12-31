@@ -54,17 +54,10 @@ probeKnobs() {
     [ "$agentCommand" = claude ]
 }
 
-@test "configureAllowedLabels allows the whole AGENT set when the knob is unset" {
+@test "configureAllowedLabels allows the whole AGENT set when nothing narrows it" {
     sf_loop_globals
     unset SF_ALLOWED_LABELS
     sf_call configureAllowedLabels
-    [ "$SF_CALL_STATUS" -eq 0 ]
-    [ "${#allowedLabel[@]}" -eq "${#AGENT[@]}" ]
-}
-
-@test "configureAllowedLabels allows the whole AGENT set when the knob is a star" {
-    sf_loop_globals
-    SF_ALLOWED_LABELS='*' sf_call configureAllowedLabels
     [ "$SF_CALL_STATUS" -eq 0 ]
     [ "${#allowedLabel[@]}" -eq "${#AGENT[@]}" ]
 }

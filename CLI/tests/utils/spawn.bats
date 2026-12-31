@@ -85,6 +85,23 @@ teardown() {
     [[ "$agentLoadFailure" == *"never appeared in 'agents --all'"* ]]
 }
 
+@test "checkBackgroundAgentLoaded names the state when the session died before it settled" {
+    sf_seed_stub claude.agents '[{"id":"abc123","state":"failed"}]'
+
+    sf_call checkBackgroundAgentLoaded engineer abc123 3 0
+    [ "$SF_CALL_STATUS" -eq 1 ]
+    [[ "$agentLoadFailure" == *"died with state=failed before it settled"* ]]
+}
+
+@test "checkBackgroundAgentLoaded names the default template when a session ran but never carried the agent" {
+    sf_seed_stub claude.agents '[{"id":"abc123","state":"working"}]'
+    sf_seed_stub claude.logs 'starting @frontend in /tmp/sf-test/worktree'
+
+    sf_call checkBackgroundAgentLoaded engineer abc123 1 0
+    [ "$SF_CALL_STATUS" -eq 1 ]
+    [[ "$agentLoadFailure" == *"ran as state=working for 1s but never named @engineer in its header"* ]]
+}
+
 @test "spawnBackgroundAgent starts the launcher inside the worktree, in the background, naming the agent" {
     sf_call spawnBackgroundAgent engineer "$SF_SCRATCH/worktree" "do the work" "$SF_SCRATCH/spawn.log" "engineer:repo-task-a7f3c9-1.2"
     [ "$SF_CALL_STATUS" -eq 0 ]

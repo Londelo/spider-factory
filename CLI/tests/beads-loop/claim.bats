@@ -58,6 +58,23 @@ holdClaim() {
     [ "$(sf_stub_says bd)" = "ready --claim --json --exclude-label unwired" ]
 }
 
+@test "readClaimFromFrontier reports a beads failure with its exit code and the last line of its stderr" {
+    sf_stub bd
+    cat >"$(sf_stub_bin)/bd" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >>"$SF_STUB_LOG/bd.argv"
+printf 'bd: database is locked\n' >&2
+exit 7
+STUB
+    chmod +x "$(sf_stub_bin)/bd"
+
+    sf_call readClaimFromFrontier
+
+    [ "$SF_CALL_STATUS" -eq 1 ]
+    [ "$claimExitCode" -eq 7 ]
+    [ "$(logTail errors)" = 'reason=bd-failure exit=7 msg="bd: database is locked"' ]
+}
+
 @test "frontierHeldNoTicket reads an empty frontier as no ticket, and a claim as one" {
     claimJson='[]'
     run frontierHeldNoTicket

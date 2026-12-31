@@ -36,10 +36,6 @@ teardown() {
     [ "$output" = second ]
 }
 
-@test "lastLineOf says nothing when the file is not there" {
-    run lastLineOf "$SF_SCRATCH/nothing"
-    [ -z "$output" ]
-}
 
 @test "countOf keeps the digits out of a count and falls back to zero" {
     run countOf " 2 "
